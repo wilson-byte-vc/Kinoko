@@ -8,3 +8,4 @@ class EmailVerification(models.Model):
     )
 
     is_verified = models.BooleanField(default=False)
+    last_sent_at = models.DateTimeField(null=True, blank=True)

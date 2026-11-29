@@ -7,7 +7,10 @@ from django.core.mail import send_mail
 from django.utils.http import urlsafe_base64_encode
 from django.utils.http import urlsafe_base64_decode
 from django.utils.encoding import force_bytes
+from django.utils import timezone
+from datetime import timedelta
 from django.db import transaction
+from django.db.models import Q
 from .tokens import email_verification_token
 from .models import EmailVerification
 
@@ -48,7 +51,10 @@ def register(request):
             is_active=False
         )
 
-        EmailVerification.objects.create(user=user)
+        EmailVerification.objects.create(
+            user=user,
+            last_sent_at=timezone.now()
+        )
 
         uid = urlsafe_base64_encode(force_bytes(user.pk))
         token = email_verification_token.make_token(user)
@@ -129,21 +135,42 @@ def resend_verification(request):
                 is_verified=False
             ).first()
 
-        if verification is not None:
-            uid = urlsafe_base64_encode(force_bytes(user.pk))
-            token = email_verification_token.make_token(user)
+            if verification is not None:
+                now = timezone.now()
+                cooldown = timedelta(seconds=60)
 
-            verification_link = request.build_absolute_uri(
-                f"/verify/{uid}/{token}/"
-            )
+                if verification.last_sent_at is not None:
+                    if now - verification.last_sent_at < cooldown:
+                        return render(request, "accounts/resend_verification.html",{
+                            "success": "If your account is eligible, a verification email has been sent."
+                        })
+                uid = urlsafe_base64_encode(force_bytes(user.pk))
+                token = email_verification_token.make_token(user)
 
-            send_mail(
-                "Kinoko Email Verification",
-                f"Please verify your email:\n\n"
-                f"{verification_link}",
-                None,
-                [user.email] 
-            )
+                verification_link = request.build_absolute_uri(
+                    f"/verify/{uid}/{token}/"
+                )
+
+                updated = EmailVerification.objects.filter(
+                    pk=verification.pk,
+                    is_verified=False
+                ).filter(
+                    Q(last_sent_at__isnull=True) |
+                    Q(last_sent_at__lte=now - cooldown)
+                ).update(last_sent_at=now)
+
+                if updated == 0:
+                    return render(request, "accounts/resend_verification.html", {
+                        "success": "If your account is eligible, a verification email has been sent."
+                    })
+
+                send_mail(
+                    "Kinoko Email Verification",
+                    f"Please verify your email:\n\n"
+                    f"{verification_link}",
+                    None,
+                    [user.email] 
+                )
         return render(request, "accounts/resend_verification.html",{
             "success": "If your account is eligible, a verification email has been sent."
         })
