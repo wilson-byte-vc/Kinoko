@@ -6,11 +6,29 @@
     <h1>Kinoko きのこ</h1>
     <h2>Create an account</h2>
 
-    <form>
+{% if error %}
+    <p style="color: red;">{{ error }}</p>
+{% endif %}
+
+{% if success %}
+    <p style="color: green;">{{ success }}</p>
+{% endif %}
+
+    <form method="POST">
+    {% csrf_token %}
+
         <label>MMU Email:</label>
-        <input type="email" placeholder="Enter your MMU email">
+        <input type="email" name = "email" 
+               placeholder="Enter your MMU email" required>
+
         <br><br>
+
         <label>Password:</label>
-        <input type="password" placeholder="Enter your password">
+        <input type="password" name = "password"
+               placeholder="Enter your password" required>
+
+        <br><br>
+
+        <button type="submit">Sign Up</button>
     </form>
 {% endblock %}
