@@ -3,7 +3,7 @@
 <html lang="en">
   
 
-<<head>
+<head>
 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,12 +18,13 @@
 </head>
 
 <body>
-    <header class="site-header">
-        <a class="brand" href="{% url 'home' %}">Kinoko</a>
-        <a class="btn" href="{% url 'register' %}">Register</a>
-    </header>
+  <!-- Sidebar area -->
+    <nav class="sidebar" aria-label="Main">
+        <!-- buttons go here next step -->
+    </nav>
 
     <main>
+      <!-- Extended Base Content area -->
         {% block content %}
 
         {% endblock %}
