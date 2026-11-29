@@ -91,11 +91,18 @@ def verify_email(request, uid, token):
 
             if request.method == "POST":
                 with transaction.atomic():
+                    updated = EmailVerification.objects.filter(
+                        pk=verification.pk,
+                        is_verified=False
+                    ).update(is_verified=True)
+
+                    if updated == 0:
+                        return render(request, "accounts/register.html",{
+                            "error": "This email has already been verified."
+                        })
+                
                     user.is_active = True
                     user.save(update_fields=["is_active"])
-
-                    verification.is_verified = True
-                    verification.save(update_fields=["is_verified"])
 
                 return render(request, "accounts/register.html",{
                      "success": "Email verified successfully!"
