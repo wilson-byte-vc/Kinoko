@@ -3,6 +3,10 @@ from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
+from django.core.mail import send_mail
+from django.utils.http import urlsafe_base64_encode
+from django.utils.encoding import force_bytes
+from .tokens import email_verification_token
 
 
 def register(request):
@@ -41,8 +45,24 @@ def register(request):
             is_active=False
         )
 
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        token = email_verification_token.make_token(user)
+
+        verification_link = request.build_absolute_uri(
+            f"/verify/{uid}/{token}/"
+        )
+
+        send_mail(
+            "Kinoko Email Verification",
+            f"Welcome to Kinoko!\n\n"
+            f"lease verify your email by clicking the link below:\n"
+            f"{verification_link}",
+            None,
+            {user.email}
+        )
+
         return render(request, "accounts/register.html",{
-            "success" : "Account created. Email verification required."
+            "success" : "Account created. Please verify your email."
         })
     
     return render(request, "accounts/register.html")
