@@ -5,6 +5,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.mail import send_mail
 from django.utils.http import urlsafe_base64_encode
+from django.utils.http import urlsafe_base64_decode
 from django.utils.encoding import force_bytes
 from .tokens import email_verification_token
 
@@ -55,10 +56,10 @@ def register(request):
         send_mail(
             "Kinoko Email Verification",
             f"Welcome to Kinoko!\n\n"
-            f"lease verify your email by clicking the link below:\n"
+            f"Please verify your email by clicking the link below:\n"
             f"{verification_link}",
             None,
-            {user.email}
+            [user.email]
         )
 
         return render(request, "accounts/register.html",{
@@ -66,3 +67,29 @@ def register(request):
         })
     
     return render(request, "accounts/register.html")
+
+def verify_email(request, uid, token):
+    try:
+        user_id = urlsafe_base64_decode(uid).decode()
+        user = User.objects.get(pk=user_id)
+
+    except (ValueError, TypeError, OverflowError, User.DoesNotExist):
+        user = None
+
+    if user is not None and not user.is_active:
+        if email_verification_token.check_token(user, token):
+
+            if request.method == "POST":
+                user.is_active = True
+                user.save(update_fields=["is_active"])
+
+                return render(request, "accounts/register.html",{
+                     "success": "Email verified successfully!"
+                })
+
+            return render(request, "accounts/verify_email.html")
+            
+    return render(request, "accounts/register.html",{
+        "error": "Invalid or expired verification link."
+    })
+
