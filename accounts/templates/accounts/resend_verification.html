@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Resend Verification · Kinoko{% endblock %}
+
+{% block content %}
+    <h1>Kinoko きのこ</h1>
+    <h2>Resend Verification Email</h2>
+
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+
+    {% if success %}
+        <p style="color: green;">{{ success }}</p>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Email:</label>
+        <input type="email" name="email" required>
+
+        <button type="submit">Resend Verification</button>
+    </form>
+{% endblock %}

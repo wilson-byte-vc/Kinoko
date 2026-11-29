@@ -114,3 +114,38 @@ def verify_email(request, uid, token):
         "error": "Invalid or expired verification link."
     })
 
+def resend_verification(request):
+    if request.method == "POST":
+        email = request.POST.get("email","").strip().lower()
+
+        user = User.objects.filter(
+            email=email,
+            is_active=False
+        ).first()
+
+        if user is not None:
+            verification = EmailVerification.objects.filter(
+                user=user,
+                is_verified=False
+            ).first()
+
+        if verification is not None:
+            uid = urlsafe_base64_encode(force_bytes(user.pk))
+            token = email_verification_token.make_token(user)
+
+            verification_link = request.build_absolute_uri(
+                f"/verify/{uid}/{token}/"
+            )
+
+            send_mail(
+                "Kinoko Email Verification",
+                f"Please verify your email:\n\n"
+                f"{verification_link}",
+                None,
+                [user.email] 
+            )
+        return render(request, "accounts/resend_verification.html",{
+            "success": "If your account is eligible, a verification email has been sent."
+        })
+
+    return render(request, "accounts/resend_verification.html")
