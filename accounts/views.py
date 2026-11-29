@@ -7,7 +7,9 @@ from django.core.mail import send_mail
 from django.utils.http import urlsafe_base64_encode
 from django.utils.http import urlsafe_base64_decode
 from django.utils.encoding import force_bytes
+from django.db import transaction
 from .tokens import email_verification_token
+from .models import EmailVerification
 
 
 def register(request):
@@ -46,6 +48,8 @@ def register(request):
             is_active=False
         )
 
+        EmailVerification.objects.create(user=user)
+
         uid = urlsafe_base64_encode(force_bytes(user.pk))
         token = email_verification_token.make_token(user)
 
@@ -69,6 +73,7 @@ def register(request):
     return render(request, "accounts/register.html")
 
 def verify_email(request, uid, token):
+
     try:
         user_id = urlsafe_base64_decode(uid).decode()
         user = User.objects.get(pk=user_id)
@@ -77,11 +82,20 @@ def verify_email(request, uid, token):
         user = None
 
     if user is not None and not user.is_active:
-        if email_verification_token.check_token(user, token):
+        verification = EmailVerification.objects.filter(
+            user=user,
+            is_verified = False
+        ).first()
+
+        if verification is not None and email_verification_token.check_token(user, token):
 
             if request.method == "POST":
-                user.is_active = True
-                user.save(update_fields=["is_active"])
+                with transaction.atomic():
+                    user.is_active = True
+                    user.save(update_fields=["is_active"])
+
+                    verification.is_verified = True
+                    verification.save(update_fields=["is_verified"])
 
                 return render(request, "accounts/register.html",{
                      "success": "Email verified successfully!"
