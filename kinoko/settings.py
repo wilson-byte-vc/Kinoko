@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     # pages and accounts are our apps. Being in this list is what lets Django find their templates and, later, their models.
     'pages',
     'accounts',
+    'profiles',
 ]
 
 # Steps every request passes through before reaching your view, and every response passes through on the way back out.
@@ -150,6 +151,10 @@ USE_TZ = True
 # the URL prefix /static/ and your static/ folder. Together they turn {% static 'css/base.css' %} into a working link.
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+
+# Uploaded files (profile pictures) are saved in the media/ folder.
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 
 # Email

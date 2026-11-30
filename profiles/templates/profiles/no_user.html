@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Profile · Kinoko{% endblock %}
+
+{% block content %}
+    {# base.html has no spot for extra CSS, so the profile styling is loaded here #}
+    <link rel="stylesheet" href="{% static 'profiles/profile.css' %}">
+    <section class="card">
+        <h1>Profile</h1>
+        <p>No one is signed in yet, so there's no profile to show.</p>
+    </section>
+{% endblock %}
