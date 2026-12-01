@@ -1,10 +1,56 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Welcome · Kinoko{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+{% endblock %}
+
+{% block body_class %}page-landing{% endblock %}
 
 {% block navigation %}{% endblock %}
 
 {% block content %}
-    <h1>Welcome to Kinoko</h1>
-    <a href="{% url 'register' %}">Create an account</a>
+<div class="landing">
+
+    <section class="landing__intro">
+        <a class="landing__logo" href="{% url 'landing' %}">🍄 Kinoko</a>
+
+        <h1 class="landing__title">
+            Find <span class="landing__highlight">your people</span> at MMU.
+        </h1>
+        <p class="landing__subtitle">
+            Meet students who share your interests, from your faculty, your
+            clubs and your campus.
+        </p>
+    </section>
+
+    <section class="landing__panel">
+        {# TODO(backend): Yuji's login view goes here; this form doesn't sign in yet #}
+        <form class="login" action="#" method="post">
+            {% csrf_token %}
+            <h2>Log in to Kinoko</h2>
+            <p class="login__switch">
+                New to Kinoko? <a href="{% url 'register' %}">Create an account</a>
+            </p>
+
+            <label class="field-label" for="email">MMU email</label>
+            <input class="field" id="email" type="email" name="email"
+                   aria-describedby="email-hint" required>
+            <p class="field-hint" id="email-hint">Kinoko is only for MMU students.</p>
+
+            <label class="field-label" for="password">Password</label>
+            <input class="field" id="password" type="password" name="password" required>
+
+            <button class="button button--primary" type="submit">Log in</button>
+            <a class="login__forgot" href="#">Forgot password?</a>
+        </form>
+    </section>
+
+</div>
+
+<footer class="landing__footer">
+    Kinoko · a friend finder for MMU students · CSP1123 G09
+</footer>
 {% endblock %}
