@@ -57,7 +57,6 @@ INSTALLED_APPS = [
     # pages and accounts are our apps. Being in this list is what lets Django find their templates and, later, their models.
     'pages',
     'accounts',
-    'profiles',
 ]
 
 # Steps every request passes through before reaching your view, and every response passes through on the way back out.

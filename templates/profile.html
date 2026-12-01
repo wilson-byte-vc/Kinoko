@@ -3,9 +3,11 @@
 
 {% block title %}Profile · Kinoko{% endblock %}
 
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
 {% block content %}
-    {# base.html has no spot for extra CSS, so the profile styling is loaded here #}
-    <link rel="stylesheet" href="{% static 'profiles/profile.css' %}">
     <section class="card">
         <h1>Profile</h1>
         {% if user.is_authenticated %}

@@ -29,3 +29,6 @@ def create(request):
 
 def more(request):
     return render(request, 'more.html')
+
+def profile(request):
+    return render(request, 'profile.html')

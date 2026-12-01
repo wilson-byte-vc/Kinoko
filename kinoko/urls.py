@@ -27,9 +27,10 @@ urlpatterns = [
     path('search/', views.search, name='search'),
     path('notifications/', views.notifications, name='notifications'),
     path('create/', views.create, name='create'),
-    path('more/', views.more, name='more'),
+    path('more/', views.more, name='more'), 
+    path('profile/', views.profile, name='profile'),
 
     path('', include('accounts.urls')),
 
-    path('profile/', include('profiles.urls')),
+   
 ]
