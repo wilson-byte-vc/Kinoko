@@ -1,0 +1,55 @@
+/* No sidebar on this page, so remove main's sidebar gap */
+.page-landing main {
+    margin-left: 0;
+    padding: 0;
+}   
+
+/* Two columns: message left, login panel right */
+.landing {
+    display: grid;
+    grid-template-columns: 1fr 460px;
+    min-height: calc(100vh - 64px);   /* full screen minus the footer */
+}
+
+/* ---------- Left side ---------- */
+.landing__intro {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px;
+}
+
+.landing__logo {
+    position: absolute;
+    top: 32px;
+    left: 40px;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.landing__title {
+    max-width: 640px;
+    margin: 0 0 16px;
+    font-size: 3.2rem;
+    line-height: 1.2;
+}
+
+/* Gradient text: paint a gradient, then clip it to the letters */
+.landing__highlight {
+    background: linear-gradient(90deg, var(--accent-pink), var(--accent-lilac));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.landing__subtitle {
+    max-width: 480px;
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--text-soft);
+}
