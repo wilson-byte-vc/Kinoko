@@ -28,3 +28,100 @@ main {
     margin-left: 72px;   /* so the content isn't hidden under the panel */
     padding: 20px 40px;
 }
+
+/* Navigation Bar */
+/* ---------- Side panel ---------- */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 10;                 /* stays above page content */
+    width: 72px;
+    box-sizing: border-box;      /* padding counts inside the 72px */
+    padding: 20px 12px;
+    display: flex;
+    flex-direction: column;      /* logo, menu, More stacked top to bottom */
+    overflow: hidden;            /* hides the labels while collapsed */
+    background: var(--glass);
+    backdrop-filter: blur(var(--blur));
+    border-right: 1px solid var(--glass-border);
+    transition: width 0.2s ease;
+}
+
+/* Widen on hover, or when Tab moves into it */
+.sidebar:hover,
+.sidebar:focus-within {
+    width: 240px;
+}
+
+/* The middle group of buttons */
+.sidebar__menu {
+    list-style: none;            /* no bullet points */
+    margin: 0;
+    padding: 0;
+    flex: 1;                     /* fills the space between logo and More */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;     /* centres the group vertically */
+    gap: 4px;
+}
+
+/* Each button */
+.sidebar__link {
+    display: flex;
+    align-items: center;
+    gap: 16px;                   /* space between icon and label */
+    height: 48px;
+    padding: 0 12px;
+    border-radius: 12px;
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;         /* labels never wrap onto 2 lines */
+}
+
+.sidebar__link:hover {
+    background: var(--glass-hover);
+}
+
+.sidebar__link svg {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;              /* icon never gets squashed */
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Logo */
+.sidebar__logo {
+    width: 24px;
+    font-size: 22px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.sidebar__brand .sidebar__label {
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+/* Labels: invisible until the panel opens */
+.sidebar__label {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.sidebar:hover .sidebar__label,
+.sidebar:focus-within .sidebar__label {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar,
+    .sidebar__label {
+        transition: none;
+    }
+}
