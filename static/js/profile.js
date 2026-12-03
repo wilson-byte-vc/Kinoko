@@ -17,7 +17,6 @@ const STORAGE_KEY = "kinoko.profile";
  *     picture:     "data:image/jpeg;base64,..."  (or "" for none),
  *     displayName: "Hana S.",
  *     dateOfBirth: "2004-08-21"                  (YYYY-MM-DD, or ""),
- *     interests:   "anime, photography",
  *     bio:         "Hello!"
  *   }
  */
@@ -80,13 +79,6 @@ function formatDate(isoDate) {
     });
 }
 
-function splitInterests(text) {
-    return (text || "")
-        .split(",")
-        .map((item) => item.trim())
-        .filter(Boolean);
-}
-
 // Show a value, or a soft "Not set" if it's empty.
 function setText(id, value) {
     const el = $(id);
@@ -97,7 +89,7 @@ function setText(id, value) {
 function drawView() {
     const name = profile.displayName || "";
     const hasAnything = Boolean(
-        name || profile.picture || profile.dateOfBirth || profile.interests || profile.bio
+        name || profile.picture || profile.dateOfBirth || profile.bio
     );
 
     drawAvatar($("view-avatar"), profile.picture, name);
@@ -109,20 +101,7 @@ function drawView() {
     setText("view-dob", formatDate(profile.dateOfBirth));
     setText("view-bio", profile.bio);
 
-    const interestsBox = $("view-interests");
-    interestsBox.replaceChildren();
-    const interests = splitInterests(profile.interests);
-    if (interests.length === 0) {
-        setText("view-interests", "");
-    } else {
-        interestsBox.classList.remove("profile-empty");
-        for (const interest of interests) {
-            const chip = document.createElement("span");
-            chip.className = "profile-chip";
-            chip.textContent = interest;
-            interestsBox.appendChild(chip);
-        }
-    }
+    // Interests are left blank for now (the tags will be added later).
 
     $("edit-btn").textContent = hasAnything ? "Edit profile" : "Set up profile";
 }
@@ -143,7 +122,6 @@ function openEditor() {
     pendingPicture = profile.picture || "";
     $("display-name").value = profile.displayName || "";
     $("dob").value = profile.dateOfBirth || "";
-    $("interests").value = profile.interests || "";
     $("bio").value = profile.bio || "";
     $("picture").value = "";
     drawFormAvatar();
@@ -257,7 +235,6 @@ form.addEventListener("submit", (event) => {
         picture: pendingPicture,
         displayName: $("display-name").value.trim(),
         dateOfBirth: dob,
-        interests: $("interests").value.trim(),
         bio: $("bio").value.trim(),
     };
 
