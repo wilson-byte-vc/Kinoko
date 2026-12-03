@@ -8,12 +8,78 @@
 {% endblock %}
 
 {% block content %}
-    <section class="card">
-        <h1>Profile</h1>
-        {% if user.is_authenticated %}
-            <p>Signed in as @{{ user.username }}</p>
-        {% else %}
-            <p>No one is signed in yet, so there's no profile to show.</p>
-        {% endif %}
+    <section class="profile-card">
+        <p class="profile-notice" id="profile-notice" role="status" hidden></p>
+
+        <!-- VIEW: how the profile looks -->
+        <div id="profile-view">
+            <div class="profile-top">
+                <div class="avatar" id="view-avatar"></div>
+                <div>
+                    <h1 class="profile-name" id="view-name"></h1>
+                    <p class="profile-muted" id="view-hint"></p>
+                </div>
+            </div>
+
+            <dl class="profile-details">
+                <dt>Date of birth</dt>
+                <dd id="view-dob"></dd>
+
+                <dt>Interests</dt>
+                <dd id="view-interests"></dd>
+
+                <dt>Bio</dt>
+                <dd id="view-bio"></dd>
+            </dl>
+
+            <button type="button" class="profile-btn" id="edit-btn">Edit profile</button>
+            <p class="profile-muted profile-small">Saved in this browser only for now.</p>
+        </div>
+
+        <!-- EDIT: the form (hidden until you press Edit) -->
+        <form id="profile-form" class="profile-form" hidden novalidate>
+            <h1>Edit profile</h1>
+
+            <div class="profile-field">
+                <span class="profile-label">Profile picture</span>
+                <div class="profile-top">
+                    <div class="avatar" id="form-avatar"></div>
+                    <div class="profile-picture-actions">
+                        <input type="file" id="picture" accept="image/*">
+                        <button type="button" class="profile-btn profile-btn-small" id="remove-picture">Remove picture</button>
+                    </div>
+                </div>
+                <p class="profile-error" id="error-picture" role="alert"></p>
+            </div>
+
+            <div class="profile-field">
+                <label for="display-name">Display name</label>
+                <input type="text" id="display-name" maxlength="50" placeholder="What should people call you?">
+            </div>
+
+            <div class="profile-field">
+                <label for="dob">Date of birth</label>
+                <input type="date" id="dob">
+                <p class="profile-error" id="error-dob" role="alert"></p>
+            </div>
+
+            <div class="profile-field">
+                <label for="interests">Interests</label>
+                <input type="text" id="interests" maxlength="200" placeholder="music, hiking, coding">
+                <small class="profile-muted">Separate interests with commas.</small>
+            </div>
+
+            <div class="profile-field">
+                <label for="bio">Bio</label>
+                <textarea id="bio" rows="4" maxlength="500" placeholder="Tell people a bit about yourself"></textarea>
+            </div>
+
+            <div class="profile-actions">
+                <button type="submit" class="profile-btn profile-btn-primary">Save</button>
+                <button type="button" class="profile-btn" id="cancel-btn">Cancel</button>
+            </div>
+        </form>
     </section>
+
+    <script src="{% static 'js/profile.js' %}"></script>
 {% endblock %}
