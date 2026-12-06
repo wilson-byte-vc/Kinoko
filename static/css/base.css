@@ -7,9 +7,9 @@ body {
         linear-gradient(rgba(10, 25, 55, 0.35), rgba(10, 25, 55, 0.55)),
         var(--scenery-image),
         linear-gradient(var(--sky-top), var(--sky-bottom));
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
+    background-size: cover;    /* Scales the photo to fill the whole window without stretching it, cropping whatever overflows.*/
+    background-position: center;    /* When it crops, it keeps the middle, so Fuji's peak stays in view.*/
+    background-attachment: fixed;   /* Pins the background to the window. Content scrolls over it while Fuji stays still.*/
 }
 
 /* The side panel */
@@ -54,6 +54,7 @@ main {
 .sidebar:focus-within {
     width: 240px;
 }
+/* focus within allow item in the sidebar to be able to use tab and enter to enter other pages */
 
 /* The middle group of buttons */
 .sidebar__menu {
@@ -76,8 +77,8 @@ main {
     padding: 0 12px;
     border-radius: 12px;
     color: var(--text);
-    text-decoration: none;
-    white-space: nowrap;         /* labels never wrap onto 2 lines */
+    text-decoration: none;                   /* Links default to blue and purple, so turn it plain white */
+    white-space: nowrap;         /* labels never wrap onto 2 lines, Removes the underline that browsers add to links.*/
 }
 
 .sidebar__link:hover {
@@ -88,11 +89,11 @@ main {
     width: 24px;
     height: 24px;
     flex-shrink: 0;              /* icon never gets squashed */
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    fill: none;                   /* leave the inside of the shapes empty */
+    stroke: currentColor;                   /* no color inside */
+    stroke-width: 2;                   /* line thickness */
+    stroke-linecap: round;                   /* line ends are rounded */
+    stroke-linejoin: round;                   /* corners where lines meet are rounded */
 }
 
 /* Logo */
@@ -119,9 +120,10 @@ main {
     opacity: 1;
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* reduce motion css code that isn't used until preference is built */
+/* @media (prefers-reduced-motion: reduce) {
     .sidebar,
     .sidebar__label {
         transition: none;
     }
-}
+} */
