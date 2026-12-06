@@ -16,7 +16,8 @@ Including another URLconf
 """
 from django.contrib import admin
 from pages import views
-from django.urls import path, include
+from accounts import views as account_views
+from django.urls import path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -30,7 +31,9 @@ urlpatterns = [
     path('more/', views.more, name='more'), 
     path('profile/', views.profile, name='profile'),
 
-    path('', include('accounts.urls')),
+    path('register/', account_views.register, name='register'),
+    path('verify/<uid>/<token>/', account_views.verify_email, name='verify_email'),
+    path('resend-verification/', account_views.resend_verification, name='resend_verification'),
 
    
 ]
