@@ -23,24 +23,24 @@ def register(request):
         try:
             validate_email(email)
         except ValidationError:
-            return render(request, "accounts/register.html",  {
+            return render(request, "register.html",  {
                 "error": "Please use your gmail."
             })
 
         if not email.endswith("@gmail.com"):
-            return render(request, "accounts/register.html",{
+            return render(request, "register.html",{
                 "error": "Please use your gmail."
             })
 
         if User.objects.filter(username=email).exists():
-            return render(request, "accounts/register.html",{
+            return render(request, "register.html",{
                 "error" : "This email is already registered."
             })
 
         try:
             validate_password(password, user=User(username=email,email=email))
         except ValidationError as e:
-            return render(request, "accounts/register.html",{
+            return render(request, "register.html",{
                 "error": " ".join(e.messages)
             })
 
@@ -72,11 +72,11 @@ def register(request):
             [user.email]
         )
 
-        return render(request, "accounts/register.html",{
+        return render(request, "register.html",{
             "success" : "Account created. Please verify your email."
         })
     
-    return render(request, "accounts/register.html")
+    return render(request, "register.html")
 
 def verify_email(request, uid, token):
 
@@ -103,20 +103,20 @@ def verify_email(request, uid, token):
                     ).update(is_verified=True)
 
                     if updated == 0:
-                        return render(request, "accounts/register.html",{
+                        return render(request, "register.html",{
                             "error": "This email has already been verified."
                         })
                 
                     user.is_active = True
                     user.save(update_fields=["is_active"])
 
-                return render(request, "accounts/register.html",{
+                return render(request, "register.html",{
                      "success": "Email verified successfully!"
                 })
 
-            return render(request, "accounts/verify_email.html")
+            return render(request, "verify_email.html")
             
-    return render(request, "accounts/register.html",{
+    return render(request, "register.html",{
         "error": "Invalid or expired verification link."
     })
 
@@ -141,7 +141,7 @@ def resend_verification(request):
 
                 if verification.last_sent_at is not None:
                     if now - verification.last_sent_at < cooldown:
-                        return render(request, "accounts/resend_verification.html",{
+                        return render(request, "resend_verification.html",{
                             "success": "If your account is eligible, a verification email has been sent."
                         })
                 uid = urlsafe_base64_encode(force_bytes(user.pk))
@@ -160,7 +160,7 @@ def resend_verification(request):
                 ).update(last_sent_at=now)
 
                 if updated == 0:
-                    return render(request, "accounts/resend_verification.html", {
+                    return render(request, "resend_verification.html", {
                         "success": "If your account is eligible, a verification email has been sent."
                     })
 
@@ -171,8 +171,8 @@ def resend_verification(request):
                     None,
                     [user.email] 
                 )
-        return render(request, "accounts/resend_verification.html",{
+        return render(request, "resend_verification.html",{
             "success": "If your account is eligible, a verification email has been sent."
         })
 
-    return render(request, "accounts/resend_verification.html")
+    return render(request, "resend_verification.html")
