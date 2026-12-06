@@ -31,6 +31,4 @@ urlpatterns = [
     path('profile/', views.profile, name='profile'),
 
     path('', include('accounts.urls')),
-
-   
 ]
