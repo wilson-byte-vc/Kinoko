@@ -3,5 +3,31 @@
 {% block title %}Home · Kinoko{% endblock %}
 
 {% block content %}
-    <h1>Hello Kinoko</h1>
+    <div class="feed">
+        <h1 class="u-sr-only">Home</h1>
+        {# u-sr-only hides the "Home" heading on screen but keeps it for screen readers. #}
+
+        <ul class="stories" aria-label="Stories">
+
+            {# for loops over the list from the view and writes one <li> per story. #}
+            {% for story in stories %}
+
+                {# the story--seen class is added only for seen stories. Step 2 uses it to make the ring grey. #}
+                <li class="story {% if story.seen %}story--seen{% endif %}">
+
+                    {# aria-label is read aloud by screen readers. The ring colour alone only says "new" or "seen" to people who can see it, so the label says it in words too. #}
+                    <a class="story__link" href="#"
+                       aria-label="{{ story.name }}, {% if story.seen %}story seen{% else %}new story{% endif %}">
+
+                        <span class="story__ring">
+                            {# the "first" filter prints the first letter of the name. It stands in for a profile photo. #}
+                            <span class="story__avatar">{{ story.name|first }}</span>
+                        </span>
+                        <span class="story__name">{{ story.name }}</span>
+                    </a>
+                </li>
+            {% endfor %}
+
+        </ul>
+    </div>
 {% endblock %}

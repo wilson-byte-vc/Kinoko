@@ -4,8 +4,17 @@ def index(request):
     return render(request, 'index.html')
 
 def home(request):
-    return render(request, 'home.html')
-
+    # Sample data. Later this comes from the database.
+    stories = [
+        {'name': 'Mika', 'seen': False},
+        {'name': 'Hana', 'seen': False},
+        {'name': 'Arif', 'seen': False},
+        {'name': 'Sofia', 'seen': True},
+        {'name': 'Daniel', 'seen': True},
+        {'name': 'Aisyah', 'seen': True},
+        {'name': 'Jun', 'seen': True},
+    ]
+    return render(request, 'home.html', {'stories': stories})
 
 def reels(request):
     return render(request, 'reels.html')
