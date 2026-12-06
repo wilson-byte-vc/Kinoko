@@ -1,6 +1,7 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.mail import send_mail
@@ -176,3 +177,31 @@ def resend_verification(request):
         })
 
     return render(request, "resend_verification.html")
+
+def login_view(request):
+    if request.method == "POST":
+        email = request.POST.get("email", "").strip().lower()
+        password = request.POST.get("password", "")
+
+        user = authenticate(
+            request,
+            username=email,
+            password=password
+        )
+
+        if user is not None:
+            login(request, user)
+            return redirect("home")
+
+        return render(request, "index.html",{
+            "error": "Invalid email or password."
+        })
+
+    return render(request, "index.html")
+
+def logout_view(request):
+    if request.method == "POST":
+        logout(request)
+        return redirect("landing")
+
+    return redirect("home")

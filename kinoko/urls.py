@@ -34,6 +34,8 @@ urlpatterns = [
     path('register/', account_views.register, name='register'),
     path('verify/<uid>/<token>/', account_views.verify_email, name='verify_email'),
     path('resend-verification/', account_views.resend_verification, name='resend_verification'),
+    path('login/', account_views.login_view, name ='login'),
+    path('logout/', account_views.logout_view, name='logout'),
 
    
 ]

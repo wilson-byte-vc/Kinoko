@@ -4,4 +4,10 @@
 
 {% block content %}
     <h1>More</h1>
+   <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button class="button button--primary" type="submit">
+            Log out
+        </button>
+    </form>
 {% endblock %}

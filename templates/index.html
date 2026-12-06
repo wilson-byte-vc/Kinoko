@@ -27,13 +27,17 @@
     </section>
 
     <section class="landing__panel">
-        {# TODO(backend): Yuji's login view goes here; this form doesn't sign in yet #}
-        <form class="login" action="#" method="post">
+        
+        <form class="login" action="{% url 'login' %}" method="post">
             {% csrf_token %}
             <h2>Log in to Kinoko</h2>
             <p class="login__switch">
                 New to Kinoko? <a href="{% url 'register' %}">Create an account</a>
             </p>
+
+            {% if error %}
+                <p style="color: red;">{{error}}</p>
+            {% endif %}
 
             <label class="field-label" for="email">MMU email</label>
             <input class="field" id="email" type="email" name="email"
