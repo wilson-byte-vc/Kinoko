@@ -24,12 +24,12 @@ def register(request):
             validate_email(email)
         except ValidationError:
             return render(request, "accounts/register.html",  {
-                "error": "Please use your MMU student email."
+                "error": "Please use your gmail."
             })
 
-        if not email.endswith("@student.mmu.edu.my"):
+        if not email.endswith("@gmail.com"):
             return render(request, "accounts/register.html",{
-                "error": "Please use your MMU student email."
+                "error": "Please use your gmail."
             })
 
         if User.objects.filter(username=email).exists():
