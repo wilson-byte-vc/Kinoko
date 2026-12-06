@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from pages import views
-from accounts import views as account_views
+from kinoko import account_views
 from django.urls import path
 
 urlpatterns = [
