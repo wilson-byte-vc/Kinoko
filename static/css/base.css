@@ -3,59 +3,127 @@ body {
     min-height: 100vh;
     font-family: system-ui, sans-serif;
     color: var(--text);
-
-    /* Layers, top first: dark tint, then photo, then gradient fallback */
     background:
         linear-gradient(rgba(10, 25, 55, 0.35), rgba(10, 25, 55, 0.55)),
         var(--scenery-image),
         linear-gradient(var(--sky-top), var(--sky-bottom));
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
+    background-size: cover;    /* Scales the photo to fill the whole window without stretching it, cropping whatever overflows.*/
+    background-position: center;    /* When it crops, it keeps the middle, so Fuji's peak stays in view.*/
+    background-attachment: fixed;   /* Pins the background to the window. Content scrolls over it while Fuji stays still.*/
 }
 
-/* Translucent header */
-.site-header {
-    position: sticky;
+/* The side panel */
+.sidebar {
+    position: fixed;     /* stays put when the page scrolls */
     top: 0;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 14px var(--gutter);
+    left: 0;
+    bottom: 0;           /* top + bottom 0 = full height */
+    width: 72px;
     background: var(--glass);
     backdrop-filter: blur(var(--blur));
-    border-bottom: 1px solid var(--glass-border);
-}
-
-.site-header a {
-    color: var(--text);
-    text-decoration: none;
-}
-
-.site-header .brand {
-    font-weight: 700;
-    font-size: 1.2rem;
-    margin-right: auto;   /* pushes the other links to the right */
-}
-
-/* Translucent pill button */
-.btn {
-    display: inline-block;
-    padding: 12px 22px;
-    min-height: 48px;
-    box-sizing: border-box;
-    border-radius: var(--radius-pill);
-    background: var(--glass);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: blur(var(--blur));
-    color: var(--text);
-    text-decoration: none;
-}
-
-.btn:hover {
-    background: var(--glass-hover);
+    border-right: 1px solid var(--glass-border);
 }
 
 main {
-    padding: var(--gutter);
+    margin-left: 72px;   /* so the content isn't hidden under the panel */
+    padding: 20px 40px;
 }
+
+/* Navigation Bar */
+/* ---------- Side panel ---------- */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 10;                 /* stays above page content */
+    width: 72px;
+    box-sizing: border-box;      /* padding counts inside the 72px */
+    padding: 20px 12px;
+    display: flex;
+    flex-direction: column;      /* logo, menu, More stacked top to bottom */
+    overflow: hidden;            /* hides the labels while collapsed */
+    background: var(--glass);
+    backdrop-filter: blur(var(--blur));
+    border-right: 1px solid var(--glass-border);
+    transition: width 0.2s ease;
+}
+
+/* Widen on hover, or when Tab moves into it */
+.sidebar:hover,
+.sidebar:focus-within {
+    width: 240px;
+}
+/* focus within allow item in the sidebar to be able to use tab and enter to enter other pages */
+
+/* The middle group of buttons */
+.sidebar__menu {
+    list-style: none;            /* no bullet points */
+    margin: 0;
+    padding: 0;
+    flex: 1;                     /* fills the space between logo and More */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;     /* centres the group vertically */
+    gap: 4px;
+}
+
+/* Each button */
+.sidebar__link {
+    display: flex;
+    align-items: center;
+    gap: 16px;                   /* space between icon and label */
+    height: 48px;
+    padding: 0 12px;
+    border-radius: 12px;
+    color: var(--text);
+    text-decoration: none;                   /* Links default to blue and purple, so turn it plain white */
+    white-space: nowrap;         /* labels never wrap onto 2 lines, Removes the underline that browsers add to links.*/
+}
+
+.sidebar__link:hover {
+    background: var(--glass-hover);
+}
+
+.sidebar__link svg {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;              /* icon never gets squashed */
+    fill: none;                   /* leave the inside of the shapes empty */
+    stroke: currentColor;                   /* no color inside */
+    stroke-width: 2;                   /* line thickness */
+    stroke-linecap: round;                   /* line ends are rounded */
+    stroke-linejoin: round;                   /* corners where lines meet are rounded */
+}
+
+/* Logo */
+.sidebar__logo {
+    width: 24px;
+    font-size: 22px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.sidebar__brand .sidebar__label {
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+/* Labels: invisible until the panel opens */
+.sidebar__label {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.sidebar:hover .sidebar__label,
+.sidebar:focus-within .sidebar__label {
+    opacity: 1;
+}
+
+/* reduce motion css code that isn't used until preference is built */
+/* @media (prefers-reduced-motion: reduce) {
+    .sidebar,
+    .sidebar__label {
+        transition: none;
+    }
+} */

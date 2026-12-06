@@ -9,6 +9,9 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
+# settings.py is Django's control panel: one Python file of plain variables that Django reads when it starts. 
+# In Flask you'd write app.config['DEBUG'] = True.
+# Here every option is a top-level variable in this file. Here's your file in groups, top to bottom.
 
 import os
 from dotenv import load_dotenv
@@ -22,28 +25,47 @@ load_dotenv(BASE_DIR / ".env")
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
+# Signs cookies and sessions, so nobody can forge a login.
 SECRET_KEY = 'django-insecure-r4=)bbk5h&gtz00szg#hddl-bzp4@5ov9lu!xe^2uh6^d7^=u9'
 
 # SECURITY WARNING: don't run with debug turned on in production!
+# Shows the yellow error page with full details. Great for building, dangerous on a live site.
 DEBUG = True
 
+# Which web addresses this site answers to. Empty means "localhost only while DEBUG is on."
 ALLOWED_HOSTS = []
 
 
 # Application definition
-
+# register the app.
+# This is the list of apps Django switches on. The django.contrib.* ones are built in:
 INSTALLED_APPS = [
-    'django.contrib.admin',
+    # the /admin/ site
+    'django.contrib.admin', 
+
+    # users, passwords and login
     'django.contrib.auth',
+
     'django.contrib.contenttypes',
+
+    # remembering who's logged in
     'django.contrib.sessions',
+
     'django.contrib.messages',
+
+    # serves your static/ folder, so {% static %} works
     'django.contrib.staticfiles',
+
+    # pages and accounts are our apps. Being in this list is what lets Django find their templates and, later, their models.
     'pages',
     'accounts',
 ]
-# register the app.
 
+# Steps every request passes through before reaching your view, and every response passes through on the way back out.
+#  It's like Flask's @app.before_request, but as a list. 
+# Examples: SessionMiddleware loads the session, AuthenticationMiddleware attaches request.user, 
+# and CsrfViewMiddleware blocks forged form posts. 
+# Leave this list alone.
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -54,8 +76,14 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+# the first URL file Django checks.
 ROOT_URLCONF = 'kinoko.urls'
 
+# DIRS is your shared templates/ folder. 
+# APP_DIRS: True also searches each installed app's own templates/ folder,
+# which is how Yuji's accounts/templates/accounts/register.html is found.
+# context_processors are variables added to every template automatically.
+# For example, auth gives you {{ user }} on every page.
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -72,12 +100,13 @@ TEMPLATES = [
     },
 ]
 
+# Traditional website, not asgi because 
 WSGI_APPLICATION = 'kinoko.wsgi.application'
 
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
-
+# SQLite, one file called db.sqlite3 in your project folder. Once someone writes models, the data is stored here.
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -88,7 +117,8 @@ DATABASES = {
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
-
+# rules for signup passwords (not too short, not too common, not all numbers, not too similar to the username).
+# The register page will use these.
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -119,15 +149,15 @@ USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
-
+# the URL prefix /static/ and your static/ folder. Together they turn {% static 'css/base.css' %} into a working link.
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
-# point to your static folder.
 
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
+# email currently "sends" by printing to the terminal (the console backend).
+# That's handy for testing a "verify your MMU email" step later without a real mail server.
 MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',

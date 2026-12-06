@@ -18,4 +18,9 @@
     --radius-pill: 999px;
     --radius-card: 20px;
     --gutter: 20px;
+
+    /* Kinoko accent (from the mascot) */
+    --accent-pink: #f9a8d4;
+    --accent-lilac: #c4b5fd;
+    --accent-text: #1f1033;     
 }

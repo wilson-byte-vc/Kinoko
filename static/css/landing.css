@@ -1,0 +1,150 @@
+/* No sidebar on this page, so remove main's sidebar gap */
+.page-landing main {
+    margin-left: 0;
+    padding: 0;
+}   
+
+/* Two columns: message left, login panel right */
+.landing {
+    display: grid;
+    grid-template-columns: 1fr 460px;
+    min-height: calc(100vh - 64px);   /* full screen minus the footer */
+}
+
+/* ---------- Left side ---------- */
+.landing__intro {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px;
+}
+
+.landing__logo {
+    position: absolute;
+    top: 32px;
+    left: 40px;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.landing__title {
+    max-width: 640px;
+    margin: 0 0 16px;
+    font-size: 3.2rem;
+    line-height: 1.2;
+}
+
+/* Gradient text: paint a gradient, then clip it to the letters */
+.landing__highlight {
+    background: linear-gradient(90deg, var(--accent-pink), var(--accent-lilac));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.landing__subtitle {
+    max-width: 480px;
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--text-soft);
+}
+
+/* ---------- Right side: login panel ---------- */
+.landing__panel {
+    display: flex;
+    align-items: center;
+    padding: 40px 48px;
+    background: var(--glass);
+    backdrop-filter: blur(var(--blur));
+    border-left: 1px solid var(--glass-border);
+}
+
+.login {
+    width: 100%;
+}
+
+.login h2 {
+    margin: 0 0 8px;
+    font-size: 1.3rem;
+}
+
+/* "New to Kinoko? Create an account" */
+.login__switch {
+    margin: 0 0 28px;
+    color: var(--text-soft);
+}
+
+.login__switch a {
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.field-label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.field {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    height: 56px;
+    margin-bottom: 14px;
+    padding: 0 18px;
+    border-radius: 14px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.10);
+    color: var(--text);
+    font: inherit;
+}
+
+/* "Kinoko is only for MMU students." */
+.field-hint {
+    margin: -6px 0 14px;
+    color: var(--text-soft);
+    font-size: 0.9rem;
+}
+
+.button {
+    display: block;
+    width: 100%;
+    height: 52px;
+    margin-top: 8px;
+    border: none;
+    border-radius: var(--radius-pill);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.button--primary {
+    background: linear-gradient(90deg, var(--accent-pink), var(--accent-lilac));
+    color: var(--accent-text);
+}
+
+.login__forgot {
+    display: block;
+    margin-top: 20px;
+    text-align: center;
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* ---------- Footer ---------- */
+.landing__footer {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-top: 1px solid var(--glass-border);
+    color: var(--text-soft);
+    font-size: 0.9rem;
+}
