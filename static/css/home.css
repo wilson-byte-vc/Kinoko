@@ -1,0 +1,47 @@
+/* The column that holds the stories row and the post */
+.feed {
+    max-width: 470px;
+    margin: 64px auto 0;
+}
+
+/* Hidden on screen, still read by screen readers */
+.u-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------- Stories row ---------- */
+.stories {
+    display: flex;              /* puts the circles side by side */
+    gap: 18px;
+    margin: 0 0 20px;
+    padding: 4px 4px 12px;
+    list-style: none;           /* no bullet points */
+    overflow-x: auto;           /* scrolls sideways if there are too many */
+    scrollbar-width: thin;
+}
+
+.story {
+    flex: none;                 /* a circle never shrinks to fit */
+}
+
+.story__link {
+    display: flex;
+    flex-direction: column;     /* circle on top, name underneath */
+    align-items: center;
+    gap: 6px;
+    width: 72px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+/* The ring is a gradient with a little padding; the avatar sits inside it */
+.story__ring {
+    padding: 3px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-pink), var(--accent-lilac));
+}
