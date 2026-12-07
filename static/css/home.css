@@ -45,3 +45,40 @@
     border-radius: 50%;
     background: linear-gradient(135deg, var(--accent-pink), var(--accent-lilac));
 }
+
+/* Seen stories: swap the gradient for the faded colour */
+.story--seen .story__ring {
+    background: var(--ring-seen);
+}
+
+.story__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 60px;
+    height: 60px;
+    border: 3px solid #ffffff;  /* the gap between the ring and the face */
+    border-radius: 50%;
+    color: var(--accent-text);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.story__name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;    /* long names end with ... */
+    white-space: nowrap;
+    font-size: 0.8rem;
+}
+
+.story--seen .story__name {
+    color: var(--text-soft);
+}
+
+/* Placeholder faces until real profile photos exist */
+.story:nth-child(4n + 1) .story__avatar { background: #fde68a; }
+.story:nth-child(4n + 2) .story__avatar { background: #a7f3d0; }
+.story:nth-child(4n + 3) .story__avatar { background: #bfdbfe; }
+.story:nth-child(4n + 4) .story__avatar { background: #fbcfe8; }
