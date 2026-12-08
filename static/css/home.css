@@ -1,0 +1,84 @@
+/* The column that holds the stories row and the post */
+.feed {
+    max-width: 470px;
+    margin: 64px auto 0;
+}
+
+/* Hidden on screen, still read by screen readers */
+.u-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------- Stories row ---------- */
+.stories {
+    display: flex;              /* puts the circles side by side */
+    gap: 18px;
+    margin: 0 0 20px;
+    padding: 4px 4px 12px;
+    list-style: none;           /* no bullet points */
+    overflow-x: auto;           /* scrolls sideways if there are too many */
+    scrollbar-width: thin;
+}
+
+.story {
+    flex: none;                 /* a circle never shrinks to fit */
+}
+
+.story__link {
+    display: flex;
+    flex-direction: column;     /* circle on top, name underneath */
+    align-items: center;
+    gap: 6px;
+    width: 72px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+/* The ring is a gradient with a little padding; the avatar sits inside it */
+.story__ring {
+    padding: 3px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-pink), var(--accent-lilac));
+}
+
+/* Seen stories: swap the gradient for the faded colour */
+.story--seen .story__ring {
+    background: var(--ring-seen);
+}
+
+.story__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 60px;
+    height: 60px;
+    border: 3px solid #ffffff;  /* the gap between the ring and the face */
+    border-radius: 50%;
+    color: var(--accent-text);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.story__name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;    /* long names end with ... */
+    white-space: nowrap;
+    font-size: 0.8rem;
+}
+
+.story--seen .story__name {
+    color: var(--text-soft);
+}
+
+/* Placeholder faces until real profile photos exist */
+.story:nth-child(4n + 1) .story__avatar { background: #fde68a; }
+.story:nth-child(4n + 2) .story__avatar { background: #a7f3d0; }
+.story:nth-child(4n + 3) .story__avatar { background: #bfdbfe; }
+.story:nth-child(4n + 4) .story__avatar { background: #fbcfe8; }
