@@ -1,6 +1,7 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from datetime import date
+from .forms import ProfileForm
 
 def index(request):
     return render(request, 'index.html')
@@ -45,10 +46,26 @@ def more(request):
 
 @login_required(login_url="landing")
 def profile(request):
-    # Sample data for now. Later this comes from what the user saves.
-    profile_data = {
-        'display_name': 'Hana S.',
-        'date_of_birth': date(2004, 8, 21),
-        'bio': 'Year 2 Computer Science student at MMU.',
-    }
-    return render(request, 'profile.html', {'profile': profile_data})
+    # What was saved before (empty the first time). Logging out erases it.
+    saved = request.session.get('profile', {})
+
+    if request.method == 'POST':  # the Save button was pressed
+        form = ProfileForm(request.POST)
+        if form.is_valid():
+            dob = form.cleaned_data['date_of_birth']
+            request.session['profile'] = {
+                'display_name': form.cleaned_data['display_name'],
+                # The session can't hold a date, so keep it as text.
+                'date_of_birth': dob.isoformat() if dob else '',
+                'bio': form.cleaned_data['bio'],
+            }
+            return redirect('profile')
+    else:  # just opening the page: fill the form with what was saved
+        form = ProfileForm(initial=saved)
+
+    # Turn the date text back into a date so the page can format it.
+    profile_data = dict(saved)
+    if saved.get('date_of_birth'):
+        profile_data['date_of_birth'] = date.fromisoformat(saved['date_of_birth'])
+
+    return render(request, 'profile.html', {'profile': profile_data, 'form': form})

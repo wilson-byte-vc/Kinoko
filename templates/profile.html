@@ -25,5 +25,12 @@
             <dt>Bio</dt>
             <dd>{{ profile.bio|default:"Not set" }}</dd>
         </dl>
+
+        <h2>Edit profile</h2>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Save</button>
+        </form>
     </section>
 {% endblock %}
