@@ -1,5 +1,6 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
+from datetime import date
 
 def index(request):
     return render(request, 'index.html')
@@ -44,4 +45,10 @@ def more(request):
 
 @login_required(login_url="landing")
 def profile(request):
-    return render(request, 'profile.html')
+    # Sample data for now. Later this comes from what the user saves.
+    profile_data = {
+        'display_name': 'Hana S.',
+        'date_of_birth': date(2004, 8, 21),
+        'bio': 'Year 2 Computer Science student at MMU.',
+    }
+    return render(request, 'profile.html', {'profile': profile_data})
