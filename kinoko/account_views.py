@@ -13,8 +13,10 @@ from datetime import timedelta
 from django.db import transaction
 from django.db.models import Q
 from .tokens import email_verification_token
-from .models import EmailVerification
+from .models import EmailVerification, LoginAttempt
 
+MAX_LOGIN_ATTEMPTS = 5
+LOCKOUT_DURATION = timedelta(minutes=15)
 
 def register(request):
     if request.method == "POST":
@@ -183,6 +185,28 @@ def login_view(request):
         email = request.POST.get("email", "").strip().lower()
         password = request.POST.get("password", "")
 
+        account = User.objects.filter(
+            username=email,
+            is_active=True
+        ).first()
+
+        attempt = None
+
+        if account is not None:
+            attempt, created = LoginAttempt.objects.get_or_create(
+                user=account
+            )
+
+            if attempt.locked_until is not None:
+                if timezone.now() < attempt.locked_until:
+                    return render(request, "index.html",{
+                        "error":"Invalid email or password. Please try again later."
+                    })
+
+                attempt.failed_attempts = 0
+                attempt.locked_until = None
+                attempt.save(update_fields=["failed_attempts", "locked_until"])
+
         user = authenticate(
             request,
             username=email,
@@ -190,8 +214,21 @@ def login_view(request):
         )
 
         if user is not None:
+            if attempt is not None:
+                attempt.failed_attempts = 0
+                attempt.locked_until = None
+                attempt.save(update_fields=["failed_attempts", "locked_until"])
             login(request, user)
             return redirect("home")
+
+        if attempt is not None:
+            attempt.failed_attempts +=1
+
+            if attempt.failed_attempts >= MAX_LOGIN_ATTEMPTS:
+                attempt.locked_until = timezone.now() + LOCKOUT_DURATION
+
+            attempt.save(update_fields=["failed_attempts", "locked_until"])
+
 
         return render(request, "index.html",{
             "error": "Invalid email or password."
