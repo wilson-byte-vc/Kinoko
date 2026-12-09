@@ -50,10 +50,19 @@ def profile(request):
     saved = request.session.get('profile', {})
 
     if request.method == 'POST':  # the Save button was pressed
-        form = ProfileForm(request.POST)
+        form = ProfileForm(request.POST, request.FILES)  # FILES holds the picture
         if form.is_valid():
             dob = form.cleaned_data['date_of_birth']
+
+            # Keep the old picture unless a new one was chosen or "Remove" was ticked.
+            picture = saved.get('picture', '')
+            if form.cleaned_data['remove_picture']:
+                picture = ''
+            if form.cleaned_data['picture']:
+                picture = form.cleaned_data['picture']
+
             request.session['profile'] = {
+                'picture': picture,
                 'display_name': form.cleaned_data['display_name'],
                 # The session can't hold a date, so keep it as text.
                 'date_of_birth': dob.isoformat() if dob else '',

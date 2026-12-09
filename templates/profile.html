@@ -10,7 +10,11 @@
 {% block content %}
     <section class="profile-card">
         <div class="profile-top">
-            <div class="avatar avatar-empty">{{ profile.display_name|default:"?"|slice:":1"|upper }}</div>
+            {% if profile.picture %}
+                <div class="avatar"><img src="{{ profile.picture }}" alt="Profile picture"></div>
+            {% else %}
+                <div class="avatar avatar-empty">{{ profile.display_name|default:"?"|slice:":1"|upper }}</div>
+            {% endif %}
             <h1 class="profile-name">{{ profile.display_name|default:"Your name" }}</h1>
         </div>
 
@@ -27,7 +31,8 @@
         </dl>
 
         <h2>Edit profile</h2>
-        <form method="post">
+        <!-- enctype is needed, or the picture file is not sent -->
+        <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
             {{ form.as_p }}
             <button type="submit">Save</button>
