@@ -4,6 +4,8 @@
     margin: 64px auto 0;
 }
 
+
+
 /* Hidden on screen, still read by screen readers */
 .u-sr-only {
     position: absolute;
@@ -14,10 +16,19 @@
     white-space: nowrap;
 }
 
+
+
 /* ---------- Stories row ---------- */
 .stories-wrap {
-    position: relative;         /* the arrow is positioned against this box */
+    position: relative;         /* the arrows are positioned against this box */
     margin: 0 0 20px;
+}
+
+
+
+/* The window that hides the circles outside it */
+.stories-viewport {
+    overflow: hidden;
 }
 
 .stories {
@@ -26,25 +37,35 @@
     margin: 0;
     padding: 4px;
     list-style: none;
-    overflow-x: auto;           /* still scrollable by swipe or Shift + wheel */
-    scrollbar-width: none;      /* the bar itself is hidden */
 }
 
-.stories::-webkit-scrollbar {
-    display: none;
+
+
+/* Slide smoothly, but not for people who asked their device to reduce motion */
+@media (prefers-reduced-motion: no-preference) {
+    .stories {
+        transition: transform 0.4s ease;
+    }
 }
 
-/* The white "next" arrow */
-.stories-next {
+
+
+/* Checkbox ticked = slide the row left by 3 profiles (one profile = 72px wide + 18px gap) */
+.stories-toggle:checked ~ .stories-viewport .stories {
+    transform: translateX(calc(-3 * (72px + 18px)));
+}
+
+
+
+/* The white arrows */
+.stories-next,
+.stories-prev {
     position: absolute;
     top: 21px;                  /* lines up with the middle of the circles */
-    right: 4px;
     display: grid;
     place-items: center;
     width: 32px;
     height: 32px;
-    padding: 0;
-    border: 0;
     border-radius: 50%;
     background: #ffffff;
     color: var(--accent-text);
@@ -52,11 +73,23 @@
     cursor: pointer;
 }
 
-.stories-next:hover {
+.stories-next:hover,
+.stories-prev:hover {
     background: #f3f0ff;
 }
 
-.stories-next svg {
+.stories-next { right: 4px; }
+
+.stories-prev {
+    left: 4px;
+    display: none;              /* only shown after sliding */
+}
+
+.stories-toggle:checked ~ .stories-next { display: none; }
+.stories-toggle:checked ~ .stories-prev { display: grid; }
+
+.stories-next svg,
+.stories-prev svg {
     width: 18px;
     height: 18px;
     fill: none;
@@ -64,6 +97,15 @@
     stroke-width: 2.5;
     stroke-linecap: round;
     stroke-linejoin: round;
+}
+
+
+
+/* Keyboard users: show a ring on the arrow when the hidden checkbox has focus */
+.stories-toggle:focus-visible ~ .stories-next,
+.stories-toggle:focus-visible ~ .stories-prev {
+    outline: 3px solid var(--accent-lilac);
+    outline-offset: 2px;
 }
 
 .story {
@@ -80,12 +122,16 @@
     text-decoration: none;
 }
 
+
+
 /* The ring is a gradient with a little padding; the avatar sits inside it */
 .story__ring {
     padding: 3px;
     border-radius: 50%;
     background: linear-gradient(135deg, var(--accent-pink), var(--accent-lilac));
 }
+
+
 
 /* Seen stories: swap the gradient for the faded colour */
 .story--seen .story__ring {
@@ -118,11 +164,15 @@
     color: var(--text-soft);
 }
 
+
+
 /* Placeholder faces until real profile photos exist */
 .story:nth-child(4n + 1) .story__avatar { background: #fde68a; }
 .story:nth-child(4n + 2) .story__avatar { background: #a7f3d0; }
 .story:nth-child(4n + 3) .story__avatar { background: #bfdbfe; }
 .story:nth-child(4n + 4) .story__avatar { background: #fbcfe8; }
+
+
 
 /* ---------- Post card ---------- */
 .post {
@@ -208,6 +258,8 @@
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+
+
 
 /* A liked heart is filled in */
 .post__action--liked svg {
