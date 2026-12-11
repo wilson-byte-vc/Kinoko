@@ -266,3 +266,148 @@
     fill: var(--accent-pink);
     stroke: var(--accent-pink);
 }
+
+
+
+/* ---------- Home: feed + communities box side by side ---------- */
+.home-page main {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;        /* centres the post and the box together */
+    gap: 120px;                     /* space between the post and the box */
+}
+
+.home-page .feed {
+    flex: 0 1 470px;
+    margin: 0;                      /* no big gap above the stories */
+}
+
+.panel {
+    flex: none;
+    position: sticky;
+    top: 20px;
+    box-sizing: border-box;
+    width: 300px;
+    height: 50vh;                   /* half the screen height */
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    background: var(--glass);
+    backdrop-filter: blur(var(--blur));
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-card);
+    color: var(--text);
+}
+
+.panel__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 8px;
+    border-radius: 12px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.panel__row:hover {
+    background: var(--glass-hover);
+}
+
+.panel__avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-weight: 700;
+    color: var(--accent-text);
+}
+
+.panel__avatar--dm {
+    background: var(--glass-hover);
+    color: var(--text);
+}
+
+.panel__avatar svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.panel__text {
+    flex: 1;
+    min-width: 0;                   /* long names shorten instead of widening the box */
+    display: flex;
+    flex-direction: column;
+}
+
+.panel__name {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.panel__count {
+    align-self: flex-start;
+    margin-top: 2px;
+    padding: 0 8px;
+    border-radius: 10px;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.panel__quiet {
+    font-size: 0.85rem;
+    color: var(--text-soft);
+}
+
+.panel__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 10px 8px 4px;
+    padding-top: 10px;
+    border-top: 1px solid var(--glass-border);
+}
+
+.panel__head h2 {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.panel__head a,
+.panel__foot a {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.panel__list {
+    flex: 1;                        /* fills the space between the heading and the bottom links */
+    min-height: 0;                  /* without this it grows past the box instead of scrolling */
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;               /* scrolls when there are more communities than fit */
+}
+
+.panel__foot {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 8px 0;
+    border-top: 1px solid var(--glass-border);
+}
+
+/* Placeholder colours until communities have real pictures */
+.panel__list li:nth-child(4n + 1) .panel__avatar { background: #fde68a; }
+.panel__list li:nth-child(4n + 2) .panel__avatar { background: #a7f3d0; }
+.panel__list li:nth-child(4n + 3) .panel__avatar { background: #bfdbfe; }
+.panel__list li:nth-child(4n + 4) .panel__avatar { background: #fbcfe8; }
