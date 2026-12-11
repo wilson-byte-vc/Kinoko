@@ -12,27 +12,57 @@
         <h1 class="u-sr-only">Home</h1>
         {# u-sr-only hides the "Home" heading on screen but keeps it for screen readers. #}
 
-        <ul class="stories" aria-label="Stories">
+        <div class="stories-wrap">
+            <ul class="stories" aria-label="Stories">
 
-            {# for loops over the list from the view and writes one <li> per story. #}
-            {% for story in stories %}
+                {# for loops over the list from the view and writes one <li> per story. #}
+                {% for story in stories %}
 
-                {# the story--seen class is added only for seen stories. Step 2 uses it to make the ring grey. #}
-                <li class="story {% if story.seen %}story--seen{% endif %}">
+                    {# the story--seen class is added only for seen stories. Step 2 uses it to make the ring grey. #}
+                    <li class="story {% if story.seen %}story--seen{% endif %}">
 
-                    {# aria-label is read aloud by screen readers. The ring colour alone only says "new" or "seen" to people who can see it, so the label says it in words too. #}
-                    <a class="story__link" href="#"
-                       aria-label="{{ story.name }}, {% if story.seen %}story seen{% else %}new story{% endif %}">
+                        {# aria-label is read aloud by screen readers. The ring colour alone only says "new" or "seen" to people who can see it, so the label says it in words too. #}
+                        <a class="story__link" href="#"
+                           aria-label="{{ story.name }}, {% if story.seen %}story seen{% else %}new story{% endif %}">
 
-                        <span class="story__ring">
-                            {# the "first" filter prints the first letter of the name. It stands in for a profile photo. #}
-                            <span class="story__avatar">{{ story.name|first }}</span>
-                        </span>
-                        <span class="story__name">{{ story.name }}</span>
-                    </a>
-                </li>
-            {% endfor %}
+                            <span class="story__ring">
+                                {# the "first" filter prints the first letter of the name. It stands in for a profile photo. #}
+                                <span class="story__avatar">{{ story.name|first }}</span>
+                            </span>
+                            <span class="story__name">{{ story.name }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
 
-        </ul>
+            </ul>
+
+            <button class="stories-next" type="button" aria-label="Show next stories">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+        </div>
+
+        {% for post in posts %}
+            <article class="post">
+                <header class="post__header">
+                    <span class="post__avatar">{{ post.author|first }}</span>
+                    <div>
+                        <p class="post__author">{{ post.author }}</p>
+                        <p class="post__meta">{{ post.club }} · {{ post.time }}</p>
+                    </div>
+                </header>
+
+                {# {% static post.photo %} builds the file's address from the path in the view. #}
+                <img class="post__photo" src="{% static post.photo %}" alt="Photo posted by {{ post.author }}">
+
+                <div class="post__actions">
+                    {# include pastes another template here; it can see the "post" variable. #}
+                    {% include "like_button.html" %}
+                    <button class="post__action" type="button" aria-label="Comment, {{ post.comments }} comments">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                        <span>{{ post.comments }}</span>
+                    </button>
+                </div>
+            </article>
+        {% endfor %}
     </div>
 {% endblock %}

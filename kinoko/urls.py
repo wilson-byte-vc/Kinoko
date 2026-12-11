@@ -21,6 +21,7 @@ from django.urls import path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+
     path('', views.index, name='landing'),
     path('home/', views.home, name='home'),
     path('reels/', views.reels, name='reels'),
@@ -29,7 +30,9 @@ urlpatterns = [
     path('notifications/', views.notifications, name='notifications'),
     path('create/', views.create, name='create'),
     path('more/', views.more, name='more'), 
+
     path('profile/', views.profile, name='profile'),
+    path('posts/<int:post_id>/like/', views.like_post, name='like_post'),
 
     path('register/', account_views.register, name='register'),
     path('verify/<uid>/<token>/', account_views.verify_email, name='verify_email'),
