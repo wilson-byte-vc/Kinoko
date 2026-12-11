@@ -1,30 +1,33 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.http import Http404
 from datetime import date
 from .forms import ProfileForm
-from django.shortcuts import render, redirect
-from django.http import Http404
+
 
 def index(request):
-    # Sample posts. Later these come from the database.
-    POSTS = [
-        {
-            'id': 1,
-            'author': 'Hana Lim',
-            'club': 'Badminton Club',
-            'time': '2 hours ago',
-            'photo': 'image/fuji-desktop.jpg',   # any picture inside static/image/
-            'likes': 128,
-            'comments': 14,
-        },
-    ]
     return render(request, 'index.html')
+
+
+# Sample posts. Later these come from the database.
+# This sits at the top level of the file (no indent), so every view can see it.
+POSTS = [
+    {
+        'id': 1,
+        'author': 'Hana Lim',
+        'club': 'Badminton Club',
+        'time': '2 hours ago',
+        'photo': 'image/fuji-desktop.jpg',   # any picture inside static/image/
+        'likes': 128,
+        'comments': 14,
+    },
+]
+
 
 # Adds "liked" and the like count to a post. Who liked what is kept in the session for now.
 def with_like_state(request, post):
     liked = post['id'] in request.session.get('liked_posts', [])
     return {**post, 'liked': liked, 'like_count': post['likes'] + (1 if liked else 0)}
-
 
 
 @login_required(login_url="landing")
@@ -38,18 +41,6 @@ def home(request):
         {'name': 'Daniel', 'seen': True},
         {'name': 'Aisyah', 'seen': True},
         {'name': 'Jun', 'seen': True},
-    ]
-    # Sample posts. Later these come from the database.
-    POSTS = [
-        {
-            'id': 1,
-            'author': 'Hana Lim',
-            'club': 'Badminton Club',
-            'time': '2 hours ago',
-            'photo': 'image/fuji-desktop.jpg',   # any picture inside static/image/
-            'likes': 128,
-            'comments': 14,
-        },
     ]
     posts = [with_like_state(request, p) for p in POSTS]
     return render(request, 'home.html', {'stories': stories, 'posts': posts})
