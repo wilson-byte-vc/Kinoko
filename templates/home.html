@@ -42,9 +42,14 @@
                 </ul>
             </div>
 
-            <button class="stories-next" type="button" aria-label="Show next stories">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
-            </button>
+            {# Replacing button with Clicking a label ticks or unticks the checkbox it points to with for="..." #}
+            <label class="stories-next" for="stories-toggle" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+            </label>
+            <label class="stories-prev" for="stories-toggle" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+            </label>
+
         </div>
 
         {% for post in posts %}
