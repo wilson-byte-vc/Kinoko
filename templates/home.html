@@ -12,27 +12,33 @@
         <h1 class="u-sr-only">Home</h1>
         {# u-sr-only hides the "Home" heading on screen but keeps it for screen readers. #}
 
-        <ul class="stories" aria-label="Stories">
+        <div class="stories-wrap">
+            <ul class="stories" aria-label="Stories">
 
-            {# for loops over the list from the view and writes one <li> per story. #}
-            {% for story in stories %}
+                {# for loops over the list from the view and writes one <li> per story. #}
+                {% for story in stories %}
 
-                {# the story--seen class is added only for seen stories. Step 2 uses it to make the ring grey. #}
-                <li class="story {% if story.seen %}story--seen{% endif %}">
+                    {# the story--seen class is added only for seen stories. Step 2 uses it to make the ring grey. #}
+                    <li class="story {% if story.seen %}story--seen{% endif %}">
 
-                    {# aria-label is read aloud by screen readers. The ring colour alone only says "new" or "seen" to people who can see it, so the label says it in words too. #}
-                    <a class="story__link" href="#"
-                       aria-label="{{ story.name }}, {% if story.seen %}story seen{% else %}new story{% endif %}">
+                        {# aria-label is read aloud by screen readers. The ring colour alone only says "new" or "seen" to people who can see it, so the label says it in words too. #}
+                        <a class="story__link" href="#"
+                           aria-label="{{ story.name }}, {% if story.seen %}story seen{% else %}new story{% endif %}">
 
-                        <span class="story__ring">
-                            {# the "first" filter prints the first letter of the name. It stands in for a profile photo. #}
-                            <span class="story__avatar">{{ story.name|first }}</span>
-                        </span>
-                        <span class="story__name">{{ story.name }}</span>
-                    </a>
-                </li>
-            {% endfor %}
+                            <span class="story__ring">
+                                {# the "first" filter prints the first letter of the name. It stands in for a profile photo. #}
+                                <span class="story__avatar">{{ story.name|first }}</span>
+                            </span>
+                            <span class="story__name">{{ story.name }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
 
-        </ul>
+            </ul>
+
+            <button class="stories-next" type="button" aria-label="Show next stories">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+        </div>
     </div>
 {% endblock %}

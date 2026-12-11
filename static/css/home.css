@@ -15,14 +15,55 @@
 }
 
 /* ---------- Stories row ---------- */
-.stories {
-    display: flex;              /* puts the circles side by side */
-    gap: 18px;
+.stories-wrap {
+    position: relative;         /* the arrow is positioned against this box */
     margin: 0 0 20px;
-    padding: 4px 4px 12px;
-    list-style: none;           /* no bullet points */
-    overflow-x: auto;           /* scrolls sideways if there are too many */
-    scrollbar-width: thin;
+}
+
+.stories {
+    display: flex;
+    gap: 18px;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+    overflow-x: auto;           /* still scrollable by swipe or Shift + wheel */
+    scrollbar-width: none;      /* the bar itself is hidden */
+}
+
+.stories::-webkit-scrollbar {
+    display: none;
+}
+
+/* The white "next" arrow */
+.stories-next {
+    position: absolute;
+    top: 21px;                  /* lines up with the middle of the circles */
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #ffffff;
+    color: var(--accent-text);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+}
+
+.stories-next:hover {
+    background: #f3f0ff;
+}
+
+.stories-next svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .story {
