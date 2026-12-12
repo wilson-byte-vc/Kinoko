@@ -1,10 +1,11 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.cache import never_cache
 from django.http import Http404
 from datetime import date
 from .forms import ProfileForm
 
-
+@never_cache
 def index(request):
     return render(request, 'index.html')
 
@@ -29,7 +30,7 @@ def with_like_state(request, post):
     liked = post['id'] in request.session.get('liked_posts', [])
     return {**post, 'liked': liked, 'like_count': post['likes'] + (1 if liked else 0)}
 
-
+@never_cache
 @login_required(login_url="landing")
 def home(request):
     # Sample data. Later this comes from the database.
@@ -46,43 +47,43 @@ def home(request):
     return render(request, 'home.html', {'stories': stories, 'posts': posts})
 
 
-
+@never_cache
 @login_required(login_url="landing")
 def reels(request):
     return render(request, 'reels.html')
 
 
-
+@never_cache
 @login_required(login_url="landing")
 def messages(request):
     return render(request, 'messages.html')
 
 
-
+@never_cache
 @login_required(login_url="landing")
 def search(request):
     return render(request, 'search.html')
 
 
-
+@never_cache
 @login_required(login_url="landing")
 def notifications(request):
     return render(request, 'notifications.html')
 
 
-
+@never_cache
 @login_required(login_url="landing")
 def create(request):
     return render(request, 'create.html')
 
 
-
+@never_cache
 @login_required(login_url="landing")
 def more(request):
     return render(request, 'more.html')
 
 
-
+@never_cache
 @login_required(login_url="landing")
 def profile(request):
     # What was saved before (empty the first time). Logging out erases it.
@@ -110,7 +111,7 @@ def profile(request):
     return render(request, 'profile.html', {'profile': profile_data, 'form': form})
 
 
-
+@never_cache
 @login_required(login_url="landing")
 def like_post(request, post_id):
     post = next((p for p in POSTS if p['id'] == post_id), None)

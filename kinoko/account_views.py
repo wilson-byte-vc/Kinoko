@@ -9,6 +9,7 @@ from django.utils.http import urlsafe_base64_encode
 from django.utils.http import urlsafe_base64_decode
 from django.utils.encoding import force_bytes
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from datetime import timedelta
 from django.db import transaction
 from django.db.models import Q
@@ -180,6 +181,7 @@ def resend_verification(request):
 
     return render(request, "resend_verification.html")
 
+@never_cache
 def login_view(request):
     if request.method == "POST":
         email = request.POST.get("email", "").strip().lower()
