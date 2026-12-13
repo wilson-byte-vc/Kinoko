@@ -189,3 +189,4 @@ else:
     DEFAULT_FROM_EMAIL = "noreply@kinoko.local"
 
 PASSWORD_RESET_TIMEOUT = 1800
+LOGIN_URL = "landing"

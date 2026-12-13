@@ -273,10 +273,15 @@ def check_session(request):
 @never_cache
 def check_password(request):
     if request.method == "POST":
-        email = request.POST.get("email", "").strip().lower()
-        password = request.POST.get("password", "")
-
-        user = User(username=email, email=email)
+        password = request.POST.get(
+            "new_password1",
+            request.POST.get("password", "")
+        )
+        if request.user.is_authenticated:
+            user = request.user
+        else:
+            email = request.POST.get("email", "").strip().lower()
+            user = User(username=email, email=email)
 
         results = []
 
@@ -301,16 +306,51 @@ def check_password(request):
 @never_cache
 def toggle_password(request):
     if request.method == "POST":
-        password = request.POST.get("password", "")
+        field_name = request.POST.get("field_name", "password")
+
+        allowed_fields = [
+            "password",
+            "old_password",
+            "new_password1",
+            "new_password2"
+        ]
+
+        if field_name not in allowed_fields:
+            return HttpResponse(status=400)
+        
+        field_labels = {
+            "password": "Password:",
+            "old_password": "Current password:",
+            "new_password1": "New password:",
+            "new_password2": "Confirm new password:",
+        }
+
+        password = request.POST.get(field_name, "")
         visible = request.POST.get("visible") == "true"
 
         return render(request, "password_input.html", {
             "password": password,
             "visible": not visible,
             "registration": request.POST.get("registration") == "true",
+            "field_name": field_name,
+            "field_label": field_labels[field_name],
         })
 
     return redirect("register")
+
+@never_cache
+def check_password_match(request):
+    if request.method == "POST":
+        password = request.POST.get("newpassword1", "")
+        confirm_password = request.POST.get("newpassword2", "")
+
+        matched = bool(password) and password == confirm_password
+
+        return render(request, "password_match.html",{
+            "matched": matched
+        })
+    
+    return redirect("password_change")
 
 class CustomPasswordResetConfirmView(PasswordResetConfirmView):
     def form_valid(self, form):

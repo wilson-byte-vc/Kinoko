@@ -16,6 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
+from django.views.decorators.cache import never_cache
 from pages import views
 from kinoko import account_views
 from django.urls import path
@@ -37,6 +38,7 @@ urlpatterns = [
 
     path('register/', account_views.register, name='register'),
     path('check-password/', account_views.check_password, name='check_password'),
+    path('check-password-match/', account_views.check_password_match, name='check_password_match'),
     path('toggle-password/', account_views.toggle_password, name='toggle_password'),
     path('verify/<uid>/<token>/', account_views.verify_email, name='verify_email'),
     path('resend-verification/', account_views.resend_verification, name='resend_verification'),
@@ -64,10 +66,25 @@ urlpatterns = [
         ),
         name='password_reset_confirm'),
 
-    path('password-reset/complete/',auth_views.PasswordResetCompleteView.as_view(
-        template_name='password_reset_complete.html'
+    path('password-reset/complete/',
+        auth_views.PasswordResetCompleteView.as_view(
+            template_name='password_reset_complete.html'
         ),
         name='password_reset_complete'),
 
-   
+    path('change-password/',
+         never_cache(
+            auth_views.PasswordChangeView.as_view(
+                template_name='password_change.html'
+            )
+        ),
+        name='password_change'),
+
+   path('change-password/done/',
+        never_cache(
+            auth_views.PasswordChangeDoneView.as_view(
+                template_name='password_change_done.html'
+            )
+        ),
+        name='password_change_done'),
 ]
