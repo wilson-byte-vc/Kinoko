@@ -5,7 +5,9 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.password_validation import get_default_password_validators
+from django.contrib.auth.views import PasswordResetConfirmView
 from django.core.mail import send_mail
+from django.http import HttpResponse
 from django.utils.http import urlsafe_base64_encode
 from django.utils.http import urlsafe_base64_decode
 from django.utils.encoding import force_bytes
@@ -250,12 +252,23 @@ def login_view(request):
 
     return render(request, "index.html")
 
+@never_cache
 def logout_view(request):
     if request.method == "POST":
         logout(request)
         return redirect("landing")
 
     return redirect("home")
+
+@never_cache
+def check_session(request):
+    if request.user.is_authenticated:
+        return HttpResponse(status=204)
+
+    response = HttpResponse(status=200)
+    response["HX-Redirect"] = "/"
+
+    return response
 
 @never_cache
 def check_password(request):
@@ -298,3 +311,14 @@ def toggle_password(request):
         })
 
     return redirect("register")
+
+class CustomPasswordResetConfirmView(PasswordResetConfirmView):
+    def form_valid(self, form):
+        response = super().form_valid(form)
+
+        LoginAttempt.objects.filter(user=form.user).update(
+            failed_attempts=0,
+            locked_until=None
+        )
+
+        return response

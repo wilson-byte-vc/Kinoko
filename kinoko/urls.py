@@ -15,6 +15,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+from django.contrib.auth import views as auth_views
 from pages import views
 from kinoko import account_views
 from django.urls import path
@@ -36,10 +37,37 @@ urlpatterns = [
 
     path('register/', account_views.register, name='register'),
     path('check-password/', account_views.check_password, name='check_password'),
+    path('toggle-password/', account_views.toggle_password, name='toggle_password'),
     path('verify/<uid>/<token>/', account_views.verify_email, name='verify_email'),
     path('resend-verification/', account_views.resend_verification, name='resend_verification'),
     path('login/', account_views.login_view, name ='login'),
     path('logout/', account_views.logout_view, name='logout'),
+    path('check-session/', account_views.check_session, name='check_session'),
+
+    path('password-reset/',
+        auth_views.PasswordResetView.as_view(
+            template_name='password_reset.html',
+            email_template_name='password_reset_email.html',
+            subject_template_name='password_reset_subject.txt'
+        ),
+        name='password_reset'),
+
+    path('password-reset/done/', 
+        auth_views.PasswordResetDoneView.as_view(
+            template_name='password_reset_done.html'
+        )
+        ,name='password_reset_done'),
+
+    path('password-reset/<uidb64>/<token>/',
+        account_views.CustomPasswordResetConfirmView.as_view(
+            template_name='password_reset_confirm.html'
+        ),
+        name='password_reset_confirm'),
+
+    path('password-reset/complete/',auth_views.PasswordResetCompleteView.as_view(
+        template_name='password_reset_complete.html'
+        ),
+        name='password_reset_complete'),
 
    
 ]
