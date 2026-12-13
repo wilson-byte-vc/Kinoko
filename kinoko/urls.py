@@ -35,6 +35,7 @@ urlpatterns = [
     path('posts/<int:post_id>/like/', views.like_post, name='like_post'),
 
     path('register/', account_views.register, name='register'),
+    path('check-password/', account_views.check_password, name='check_password'),
     path('verify/<uid>/<token>/', account_views.verify_email, name='verify_email'),
     path('resend-verification/', account_views.resend_verification, name='resend_verification'),
     path('login/', account_views.login_view, name ='login'),

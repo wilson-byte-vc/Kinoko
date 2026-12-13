@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Register · Kinoko{% endblock %}
 
@@ -14,18 +15,43 @@
     <p style="color: green;">{{ success }}</p>
 {% endif %}
 
-    <form method="POST">
+    <form method="POST" id="register-form">
     {% csrf_token %}
 
-        <label>Gmail:</label>
-        <input type="email" name = "email" 
-               placeholder="Enter your gmail" required>
+        <label for="email">Gmail:</label>
+        <input type="email" name = "email"
+               id = "email" 
+               placeholder="Enter your gmail" 
+               hx-post="{% url 'check_password' %}"
+               hx-trigger="input changed delay:500ms"
+               hx-target="#password-requirements"
+               hx-include="#register-form"
+               hx-sync="#register-form:replace"
+               required>
 
         <br><br>
 
-        <label>Password:</label>
+        <label for="password">Password:</label>
         <input type="password" name = "password"
-               placeholder="Enter your password" required>
+               id = "password"
+               placeholder="Enter your password"
+               hx-post="{% url 'check_password' %}"
+               hx-trigger="input changed delay:500ms"
+               hx-target="#password-requirements"
+               hx-include="#register-form"
+               hx-sync="#register-form:replace"
+               required
+               >
+
+        <div id="password-requirements">
+            <ul style="font-size: 14px; list-style: none; padding-left: 0; line-height: 1.8;">
+                <li style="color: #ff6b6b;">✗ Your password can't be too similar to your other personal information.</li>
+                <li style="color: #ff6b6b;">✗ Your password must contain at least 8 characters.</li>
+                <li style="color: #ff6b6b;">✗ Your password can't be a commonly used password.</li>
+                <li style="color: #ff6b6b;">✗ Your password can't be entirely numeric.</li>
+                <li style="color: #ff6b6b;">✗ Your password must contain at least one number.</li>
+            </ul>
+        </div>
 
         <br><br>
 
@@ -37,4 +63,5 @@
             Resend Verification
         </a>
     </p>
+<script src="{% static 'js/htmx.min.js' %}"></script>
 {% endblock %}

@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.password_validation import get_default_password_validators
 from django.core.mail import send_mail
 from django.utils.http import urlsafe_base64_encode
 from django.utils.http import urlsafe_base64_decode
@@ -19,6 +20,17 @@ from .models import EmailVerification, LoginAttempt
 MAX_LOGIN_ATTEMPTS = 5
 LOCKOUT_DURATION = timedelta(minutes=15)
 
+class NumberValidator:
+    def validate(self, password, user=None):
+        if not any(char in "0123456789" for char in password):
+            raise ValidationError(
+                "Your password must contain at least one number."
+            )
+
+    def get_help_text(self):
+        return "Your password must contain at least one number."
+
+    
 def register(request):
     if request.method == "POST":
         email = request.POST.get("email","").strip().lower()
@@ -244,3 +256,31 @@ def logout_view(request):
         return redirect("landing")
 
     return redirect("home")
+
+@never_cache
+def check_password(request):
+    if request.method == "POST":
+        email = request.POST.get("email", "").strip().lower()
+        password = request.POST.get("password", "")
+
+        user = User(username=email, email=email)
+
+        results = []
+
+        for validator in get_default_password_validators():
+            try:
+                validator.validate(password, user)
+                passed = True
+            except ValidationError:
+                passed = False
+
+            results.append({
+                "requirement": validator.get_help_text(),
+                "passed": passed and bool(password)
+            })
+
+        return render(request, "password_requirements.html",{
+            "results": results
+        })
+
+    return redirect("register")
