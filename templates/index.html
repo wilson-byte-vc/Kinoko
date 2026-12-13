@@ -45,8 +45,7 @@
                    aria-describedby="email-hint" required>
             <p class="field-hint" id="email-hint">Kinoko is only for MMU students.</p>
 
-            <label class="field-label" for="password">Password</label>
-            <input class="field" id="password" type="password" name="password" required>
+            {% include "password_input.html" with registration=False %}
 
             <button class="button button--primary" type="submit">Log in</button>
             <a class="login__forgot" href="#">Forgot password?</a>
@@ -58,4 +57,6 @@
 <footer class="landing__footer">
     Kinoko · a friend finder for MMU students · CSP1123 G09
 </footer>
+
+<script src="{% static 'js/htmx.min.js' %}"></script>
 {% endblock %}

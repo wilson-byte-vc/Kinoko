@@ -2,7 +2,6 @@
 {% load static %}
 
 {% block title %}Register · Kinoko{% endblock %}
-
 {% block content %}
     <h1>Kinoko きのこ</h1>
     <h2>Create an account</h2>
@@ -31,17 +30,7 @@
 
         <br><br>
 
-        <label for="password">Password:</label>
-        <input type="password" name = "password"
-               id = "password"
-               placeholder="Enter your password"
-               hx-post="{% url 'check_password' %}"
-               hx-trigger="input changed delay:500ms"
-               hx-target="#password-requirements"
-               hx-include="#register-form"
-               hx-sync="#register-form:replace"
-               required
-               >
+        {% include "password_input.html" with registration=True %}
 
         <div id="password-requirements">
             <ul style="font-size: 14px; list-style: none; padding-left: 0; line-height: 1.8;">

@@ -284,3 +284,17 @@ def check_password(request):
         })
 
     return redirect("register")
+
+@never_cache
+def toggle_password(request):
+    if request.method == "POST":
+        password = request.POST.get("password", "")
+        visible = request.POST.get("visible") == "true"
+
+        return render(request, "password_input.html", {
+            "password": password,
+            "visible": not visible,
+            "registration": request.POST.get("registration") == "true",
+        })
+
+    return redirect("register")
