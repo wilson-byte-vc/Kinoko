@@ -132,6 +132,9 @@ AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
+    {
+        'NAME':'kinoko.account_views.NumberValidator'
+    }
 ]
 
 
@@ -186,3 +189,4 @@ else:
     DEFAULT_FROM_EMAIL = "noreply@kinoko.local"
 
 PASSWORD_RESET_TIMEOUT = 1800
+LOGIN_URL = "landing"

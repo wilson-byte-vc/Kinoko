@@ -4,11 +4,15 @@ from django.core.exceptions import ValidationError
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.password_validation import get_default_password_validators
+from django.contrib.auth.views import PasswordResetConfirmView
 from django.core.mail import send_mail
+from django.http import HttpResponse
 from django.utils.http import urlsafe_base64_encode
 from django.utils.http import urlsafe_base64_decode
 from django.utils.encoding import force_bytes
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from datetime import timedelta
 from django.db import transaction
 from django.db.models import Q
@@ -17,6 +21,17 @@ from .models import EmailVerification, LoginAttempt
 
 MAX_LOGIN_ATTEMPTS = 5
 LOCKOUT_DURATION = timedelta(minutes=15)
+
+class NumberValidator:
+    def validate(self, password, user=None):
+        if not any(char in "0123456789" for char in password):
+            raise ValidationError(
+                "Your password must contain at least one number."
+            )
+
+    def get_help_text(self):
+        return "Your password must contain at least one number."
+
 
 def register(request):
     if request.method == "POST":
@@ -78,7 +93,7 @@ def register(request):
         return render(request, "register.html",{
             "success" : "Account created. Please verify your email."
         })
-    
+
     return render(request, "register.html")
 
 def verify_email(request, uid, token):
@@ -109,7 +124,7 @@ def verify_email(request, uid, token):
                         return render(request, "register.html",{
                             "error": "This email has already been verified."
                         })
-                
+
                     user.is_active = True
                     user.save(update_fields=["is_active"])
 
@@ -118,7 +133,7 @@ def verify_email(request, uid, token):
                 })
 
             return render(request, "verify_email.html")
-            
+
     return render(request, "register.html",{
         "error": "Invalid or expired verification link."
     })
@@ -172,7 +187,7 @@ def resend_verification(request):
                     f"Please verify your email:\n\n"
                     f"{verification_link}",
                     None,
-                    [user.email] 
+                    [user.email]
                 )
         return render(request, "resend_verification.html",{
             "success": "If your account is eligible, a verification email has been sent."
@@ -180,6 +195,7 @@ def resend_verification(request):
 
     return render(request, "resend_verification.html")
 
+@never_cache
 def login_view(request):
     if request.method == "POST":
         email = request.POST.get("email", "").strip().lower()
@@ -236,9 +252,113 @@ def login_view(request):
 
     return render(request, "index.html")
 
+@never_cache
 def logout_view(request):
     if request.method == "POST":
         logout(request)
         return redirect("landing")
 
     return redirect("home")
+
+@never_cache
+def check_session(request):
+    if request.user.is_authenticated:
+        return HttpResponse(status=204)
+
+    response = HttpResponse(status=200)
+    response["HX-Redirect"] = "/"
+
+    return response
+
+@never_cache
+def check_password(request):
+    if request.method == "POST":
+        password = request.POST.get(
+            "new_password1",
+            request.POST.get("password", "")
+        )
+        if request.user.is_authenticated:
+            user = request.user
+        else:
+            email = request.POST.get("email", "").strip().lower()
+            user = User(username=email, email=email)
+
+        results = []
+
+        for validator in get_default_password_validators():
+            try:
+                validator.validate(password, user)
+                passed = True
+            except ValidationError:
+                passed = False
+
+            results.append({
+                "requirement": validator.get_help_text(),
+                "passed": passed and bool(password)
+            })
+
+        return render(request, "password_requirements.html",{
+            "results": results
+        })
+
+    return redirect("register")
+
+@never_cache
+def toggle_password(request):
+    if request.method == "POST":
+        field_name = request.POST.get("field_name", "password")
+
+        allowed_fields = [
+            "password",
+            "old_password",
+            "new_password1",
+            "new_password2"
+        ]
+
+        if field_name not in allowed_fields:
+            return HttpResponse(status=400)
+
+        field_labels = {
+            "password": "Password:",
+            "old_password": "Current password:",
+            "new_password1": "New password:",
+            "new_password2": "Confirm new password:",
+        }
+
+        password = request.POST.get(field_name, "")
+        visible = request.POST.get("visible") == "true"
+
+        return render(request, "password_input.html", {
+            "password": password,
+            "visible": not visible,
+            "registration": request.POST.get("registration") == "true",
+            "field_name": field_name,
+            "field_label": field_labels[field_name],
+        })
+
+    return redirect("register")
+
+@never_cache
+def check_password_match(request):
+    if request.method == "POST":
+        password = request.POST.get("newpassword1", "")
+        confirm_password = request.POST.get("newpassword2", "")
+
+        matched = bool(password) and password == confirm_password
+
+        return render(request, "password_match.html",{
+            "matched": matched
+        })
+
+    return redirect("password_change")
+
+class CustomPasswordResetConfirmView(PasswordResetConfirmView):
+    def form_valid(self, form):
+        response = super().form_valid(form)
+
+        LoginAttempt.objects.filter(user=form.user).update(
+            failed_attempts=0,
+            locked_until=None
+        )
+
+        return response
