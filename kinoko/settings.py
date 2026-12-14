@@ -26,14 +26,18 @@ load_dotenv(BASE_DIR / ".env")
 
 # SECURITY WARNING: keep the secret key used in production secret!
 # Signs cookies and sessions, so nobody can forge a login.
-SECRET_KEY = 'django-insecure-r4=)bbk5h&gtz00szg#hddl-bzp4@5ov9lu!xe^2uh6^d7^=u9'
+SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-key")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 # Shows the yellow error page with full details. Great for building, dangerous on a live site.
-DEBUG = True
+DEBUG = "RENDER" not in os.environ  
 
 # Which web addresses this site answers to. Empty means "localhost only while DEBUG is on."
 ALLOWED_HOSTS = []
+host = os.getenv("RENDER_EXTERNAL_HOSTNAME")   # Render fills this in
+if host:
+    ALLOWED_HOSTS.append(host)
+    CSRF_TRUSTED_ORIGINS = ["https://" + host]
 
 
 # Application definition
@@ -68,6 +72,7 @@ INSTALLED_APPS = [
 # Leave this list alone.
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -154,7 +159,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 # the URL prefix /static/ and your static/ folder. Together they turn {% static 'css/base.css' %} into a working link.
 STATIC_URL = 'static/'
-STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 # Email configuration
