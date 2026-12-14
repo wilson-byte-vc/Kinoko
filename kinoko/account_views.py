@@ -5,7 +5,9 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.password_validation import get_default_password_validators
+from django.contrib.auth.tokens import default_token_generator
 from django.contrib.auth.views import PasswordResetConfirmView
+from django.contrib.auth.views import INTERNAL_RESET_SESSION_TOKEN
 from django.core.mail import send_mail
 from django.http import HttpResponse
 from django.utils.http import urlsafe_base64_encode
@@ -277,7 +279,22 @@ def check_password(request):
             "new_password1",
             request.POST.get("password", "")
         )
-        if request.user.is_authenticated:
+
+        reset_uid = request.POST.get("reset_uid")
+
+        if reset_uid:
+            try:
+                uid = urlsafe_base64_decode(reset_uid).decode()
+                user = User.objects.get(pk=uid)
+            except (ValueError, TypeError, OverflowError, User.DoesNotExist):
+                return HttpResponse(status=400)
+
+            token = request.session.get(INTERNAL_RESET_SESSION_TOKEN)
+
+            if not token or not default_token_generator.check_token(user, token):
+                return HttpResponse(status=403)
+
+        elif request.user.is_authenticated:
             user = request.user
         else:
             email = request.POST.get("email", "").strip().lower()
@@ -334,6 +351,7 @@ def toggle_password(request):
             "registration": request.POST.get("registration") == "true",
             "field_name": field_name,
             "field_label": field_labels[field_name],
+            "reset_uid": request.POST.get("reset_uid", "")
         })
 
     return redirect("register")
@@ -341,8 +359,8 @@ def toggle_password(request):
 @never_cache
 def check_password_match(request):
     if request.method == "POST":
-        password = request.POST.get("newpassword1", "")
-        confirm_password = request.POST.get("newpassword2", "")
+        password = request.POST.get("new_password1", "")
+        confirm_password = request.POST.get("new_password2", "")
 
         matched = bool(password) and password == confirm_password
 
@@ -353,6 +371,14 @@ def check_password_match(request):
     return redirect("password_change")
 
 class CustomPasswordResetConfirmView(PasswordResetConfirmView):
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        if context.get("validlink"):
+            context["reset_uid"] = self.kwargs["uidb64"]
+
+        return context
+    
     def form_valid(self, form):
         response = super().form_valid(form)
 

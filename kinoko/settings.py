@@ -193,5 +193,13 @@ else:
 
     DEFAULT_FROM_EMAIL = "noreply@kinoko.local"
 
+STATIC_URL = "/static/"
+
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
+
 PASSWORD_RESET_TIMEOUT = 1800
 LOGIN_URL = "landing"
