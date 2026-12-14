@@ -4,6 +4,8 @@
     margin: 64px auto 0;
 }
 
+
+
 /* Hidden on screen, still read by screen readers */
 .u-sr-only {
     position: absolute;
@@ -14,15 +16,96 @@
     white-space: nowrap;
 }
 
+
+
 /* ---------- Stories row ---------- */
-.stories {
-    display: flex;              /* puts the circles side by side */
-    gap: 18px;
+.stories-wrap {
+    position: relative;         /* the arrows are positioned against this box */
     margin: 0 0 20px;
-    padding: 4px 4px 12px;
-    list-style: none;           /* no bullet points */
-    overflow-x: auto;           /* scrolls sideways if there are too many */
-    scrollbar-width: thin;
+}
+
+
+
+/* The window that hides the circles outside it */
+.stories-viewport {
+    overflow: hidden;
+}
+
+.stories {
+    display: flex;
+    gap: 18px;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+}
+
+
+
+/* Slide smoothly, but not for people who asked their device to reduce motion */
+@media (prefers-reduced-motion: no-preference) {
+    .stories {
+        transition: transform 0.4s ease;
+    }
+}
+
+
+
+/* Checkbox ticked = slide the row left by 3 profiles (one profile = 72px wide + 18px gap) */
+.stories-toggle:checked ~ .stories-viewport .stories {
+    transform: translateX(calc(-3 * (72px + 18px)));
+}
+
+
+
+/* The white arrows */
+.stories-next,
+.stories-prev {
+    position: absolute;
+    top: 21px;                  /* lines up with the middle of the circles */
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: var(--accent-text);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+}
+
+.stories-next:hover,
+.stories-prev:hover {
+    background: #f3f0ff;
+}
+
+.stories-next { right: 4px; }
+
+.stories-prev {
+    left: 4px;
+    display: none;              /* only shown after sliding */
+}
+
+.stories-toggle:checked ~ .stories-next { display: none; }
+.stories-toggle:checked ~ .stories-prev { display: grid; }
+
+.stories-next svg,
+.stories-prev svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+
+/* Keyboard users: show a ring on the arrow when the hidden checkbox has focus */
+.stories-toggle:focus-visible ~ .stories-next,
+.stories-toggle:focus-visible ~ .stories-prev {
+    outline: 3px solid var(--accent-lilac);
+    outline-offset: 2px;
 }
 
 .story {
@@ -39,12 +122,16 @@
     text-decoration: none;
 }
 
+
+
 /* The ring is a gradient with a little padding; the avatar sits inside it */
 .story__ring {
     padding: 3px;
     border-radius: 50%;
     background: linear-gradient(135deg, var(--accent-pink), var(--accent-lilac));
 }
+
+
 
 /* Seen stories: swap the gradient for the faded colour */
 .story--seen .story__ring {
@@ -77,8 +164,250 @@
     color: var(--text-soft);
 }
 
+
+
 /* Placeholder faces until real profile photos exist */
 .story:nth-child(4n + 1) .story__avatar { background: #fde68a; }
 .story:nth-child(4n + 2) .story__avatar { background: #a7f3d0; }
 .story:nth-child(4n + 3) .story__avatar { background: #bfdbfe; }
 .story:nth-child(4n + 4) .story__avatar { background: #fbcfe8; }
+
+
+
+/* ---------- Post card ---------- */
+.post {
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(var(--blur));
+}
+
+.post__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+}
+
+.post__avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #bfdbfe;
+    color: var(--accent-text);
+    font-weight: 700;
+}
+
+.post__author {
+    margin: 0;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.post__meta {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-soft);
+}
+
+.post__photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;        /* a square crop */
+    object-fit: cover;          /* crop the photo instead of squashing it */
+}
+
+.post__actions {
+    display: flex;
+    gap: 8px;
+    padding: 8px 12px;
+}
+
+.post__like {
+    margin: 0;
+}
+
+.post__action {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.post__action:hover {
+    background: var(--glass-hover);
+}
+
+.post__action svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+
+
+/* A liked heart is filled in */
+.post__action--liked svg {
+    fill: var(--accent-pink);
+    stroke: var(--accent-pink);
+}
+
+
+
+/* ---------- Home: feed + communities box side by side ---------- */
+.home-page main {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;        /* centres the post and the box together */
+    gap: 120px;                     /* space between the post and the box */
+}
+
+.home-page .feed {
+    flex: 0 1 470px;
+    margin: 0;                      /* no big gap above the stories */
+}
+
+.panel {
+    flex: none;
+    position: sticky;
+    top: 20px;
+    box-sizing: border-box;
+    width: 300px;
+    height: 50vh;                   /* half the screen height */
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    background: var(--glass);
+    backdrop-filter: blur(var(--blur));
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-card);
+    color: var(--text);
+}
+
+.panel__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 8px;
+    border-radius: 12px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.panel__row:hover {
+    background: var(--glass-hover);
+}
+
+.panel__avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-weight: 700;
+    color: var(--accent-text);
+}
+
+.panel__avatar--dm {
+    background: var(--glass-hover);
+    color: var(--text);
+}
+
+.panel__avatar svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.panel__text {
+    flex: 1;
+    min-width: 0;                   /* long names shorten instead of widening the box */
+    display: flex;
+    flex-direction: column;
+}
+
+.panel__name {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.panel__count {
+    align-self: flex-start;
+    margin-top: 2px;
+    padding: 0 8px;
+    border-radius: 10px;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.panel__quiet {
+    font-size: 0.85rem;
+    color: var(--text-soft);
+}
+
+.panel__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 10px 8px 4px;
+    padding-top: 10px;
+    border-top: 1px solid var(--glass-border);
+}
+
+.panel__head h2 {
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.panel__head a,
+.panel__foot a {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.panel__list {
+    flex: 1;                        /* fills the space between the heading and the bottom links */
+    min-height: 0;                  /* without this it grows past the box instead of scrolling */
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;               /* scrolls when there are more communities than fit */
+}
+
+.panel__foot {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 8px 0;
+    border-top: 1px solid var(--glass-border);
+}
+
+/* Placeholder colours until communities have real pictures */
+.panel__list li:nth-child(4n + 1) .panel__avatar { background: #fde68a; }
+.panel__list li:nth-child(4n + 2) .panel__avatar { background: #a7f3d0; }
+.panel__list li:nth-child(4n + 3) .panel__avatar { background: #bfdbfe; }
+.panel__list li:nth-child(4n + 4) .panel__avatar { background: #fbcfe8; }
