@@ -156,6 +156,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 # the URL prefix /static/ and your static/ folder. Together they turn {% static 'css/base.css' %} into a working link.
 STATIC_URL = 'static/'
+STATICFILES_DIRS = [BASE_DIR / 'static']   # put this line back
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
