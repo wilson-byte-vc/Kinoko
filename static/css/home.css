@@ -48,14 +48,10 @@
     }
 }
 
-
-
 /* Checkbox ticked = slide the row left by 3 profiles (one profile = 72px wide + 18px gap) */
 .stories-toggle:checked ~ .stories-viewport .stories {
     transform: translateX(calc(-3 * (72px + 18px)));
 }
-
-
 
 /* The white arrows */
 .stories-next,
