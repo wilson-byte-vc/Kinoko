@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Set up your profile · Kinoko{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
+{# No sidebar on this page. Every other page sends you back here until the setup is done. #}
+{% block navigation %}{% endblock %}
+
+{% block content %}
+    <section class="profile-card">
+        <h1>Set up your profile</h1>
+        <p class="profile-muted">Your date of birth and gender can't be changed later, so check them before you continue.</p>
+
+        <!-- enctype is needed, or the ID photo is not sent -->
+        <form class="profile-form" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="profile-field">
+                <label for="{{ form.username.id_for_label }}">Username</label>
+                {{ form.username }}
+                <!-- HTMX puts "Available" or "Taken" here while you type -->
+                <p id="username-status" class="profile-muted"></p>
+                <p class="profile-error">{{ form.username.errors.0 }}</p>
+            </div>
+
+            <div class="profile-field">
+                <label for="{{ form.date_of_birth.id_for_label }}">Date of birth</label>
+                {{ form.date_of_birth }}
+                <p class="profile-error">{{ form.date_of_birth.errors.0 }}</p>
+            </div>
+
+            <div class="profile-field">
+                <label for="{{ form.gender.id_for_label }}">Gender</label>
+                {{ form.gender }}
+                <p class="profile-error">{{ form.gender.errors.0 }}</p>
+            </div>
+
+            <div class="profile-field">
+                <label for="{{ form.student_id.id_for_label }}">Photo of your student ID</label>
+                {{ form.student_id }}
+                <p class="profile-error">{{ form.student_id.errors.0 }}</p>
+            </div>
+
+            <button type="submit" class="profile-btn profile-btn-primary">Finish setup</button>
+        </form>
+    </section>
+
+    <script src="{% static 'js/htmx.min.js' %}"></script>
+{% endblock %}

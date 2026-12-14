@@ -1,50 +1,137 @@
 import base64
+import re
 from io import BytesIO
 
 from django import forms
+from django.urls import reverse_lazy
 from django.utils import timezone
 from PIL import Image, ImageOps
 
+from .models import Profile
+
 MAX_PICTURE_MB = 5
-PICTURE_SIZE = 256  # pictures are cropped to a square this many pixels wide
+MAX_ID_PHOTO_MB = 10
+PICTURE_SIZE = 256    # profile pictures are cropped to a square this many pixels wide
+ID_PHOTO_SIDE = 1280  # the ID photo is shrunk so its longest side is at most this many pixels
+
+USERNAME_PATTERN = re.compile(r'^[a-z0-9_.]{3,30}$')
+USERNAME_RULE = "Use 3 to 30 letters, numbers, dots or underscores."
 
 
-# The list of boxes on the profile form. Django builds the HTML from this.
-class ProfileForm(forms.Form):
-    display_name = forms.CharField(max_length=50, required=False)
-    date_of_birth = forms.DateField(
-        required=False,
-        widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+# ---------- helpers ----------
+
+# Opens an uploaded picture, turns it upright, and makes it a plain RGB image.
+def open_image(upload, max_mb):
+    if upload.size > max_mb * 1024 * 1024:
+        raise forms.ValidationError(f"Picture must be smaller than {max_mb} MB.")
+    try:
+        upload.seek(0)
+        image = ImageOps.exif_transpose(Image.open(upload))  # keeps phone photos upright
+        return image.convert('RGB')
+    except (OSError, Image.DecompressionBombError):
+        raise forms.ValidationError("That picture couldn't be opened. Try another one.")
+
+
+def to_jpeg_bytes(image):
+    result = BytesIO()
+    image.save(result, format='JPEG', quality=85)
+    return result.getvalue()
+
+
+# Checks a username and returns it in lowercase. Used by the forms and by the live check.
+# `own_profile` lets people keep their own current name when editing.
+def check_username(value, own_profile=None):
+    value = value.strip().lower()
+    if not USERNAME_PATTERN.match(value):
+        raise forms.ValidationError(USERNAME_RULE)
+    taken = Profile.objects.filter(username=value)
+    if own_profile is not None:
+        taken = taken.exclude(pk=own_profile.pk)
+    if taken.exists():
+        raise forms.ValidationError("That username is already taken.")
+    return value
+
+
+# The username box. When you type in it, HTMX asks the server if the name is free
+# and shows the answer in the element with id="username-status".
+def username_field():
+    return forms.CharField(
+        max_length=30,
+        widget=forms.TextInput(attrs={
+            'autocomplete': 'off',
+            'hx-get': reverse_lazy('check_username'),
+            'hx-trigger': 'keyup changed delay:400ms',
+            'hx-target': '#username-status',
+            'hx-swap': 'innerHTML',
+        }),
     )
-    bio = forms.CharField(max_length=500, required=False, widget=forms.Textarea)
-    picture = forms.ImageField(
-        required=False,
-        widget=forms.FileInput(attrs={'accept': 'image/*'}),
+
+
+# ---------- first-time setup ----------
+
+class ProfileSetupForm(forms.Form):
+    username = username_field()
+    date_of_birth = forms.DateField(widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'))
+    gender = forms.ChoiceField(choices=[('', 'Choose one')] + Profile.GENDER_CHOICES)
+    student_id = forms.ImageField(
+        # "capture" opens the camera straight away on a phone. On a computer it opens the file picker instead.
+        widget=forms.FileInput(attrs={'accept': 'image/*', 'capture': 'environment'}),
     )
+
+    def clean_username(self):
+        return check_username(self.cleaned_data['username'])
+
+    # A birthday can't be after today.
+    def clean_date_of_birth(self):
+        dob = self.cleaned_data['date_of_birth']
+        if dob > timezone.localdate():
+            raise forms.ValidationError("Date of birth can't be in the future.")
+        return dob
+
+    # Shrink the ID photo and keep it as JPEG bytes.
+    def clean_student_id(self):
+        image = open_image(self.cleaned_data['student_id'], MAX_ID_PHOTO_MB)
+        image.thumbnail((ID_PHOTO_SIDE, ID_PHOTO_SIDE))  # shrinks only, keeps the shape
+        return to_jpeg_bytes(image)
+
+
+# ---------- editing the profile later ----------
+# Only the things that may change are in this list. Date of birth, gender and email are
+# not here, so even a faked request can't change them.
+
+class ProfileEditForm(forms.Form):
+    username = username_field()
+    bio = forms.CharField(max_length=500, required=False, widget=forms.Textarea(attrs={'rows': 4}))
+    picture = forms.ImageField(required=False, widget=forms.FileInput(attrs={'accept': 'image/*'}))
     remove_picture = forms.BooleanField(required=False)
 
-    # Check the picture, then shrink it and turn it into text so the session can hold it.
+    def __init__(self, *args, profile, **kwargs):
+        self.profile = profile
+        super().__init__(*args, **kwargs)
+        if not self.is_bound:  # opening the form: fill it with what is saved
+            self.initial = {'username': profile.username, 'bio': profile.bio}
+
+    def clean_username(self):
+        return check_username(self.cleaned_data['username'], own_profile=self.profile)
+
+    # Shrink the new picture to a small square and turn it into text.
     def clean_picture(self):
         upload = self.cleaned_data['picture']
         if not upload:
             return ''
-        if upload.size > MAX_PICTURE_MB * 1024 * 1024:
-            raise forms.ValidationError(f"Picture must be smaller than {MAX_PICTURE_MB} MB.")
+        image = ImageOps.fit(open_image(upload, MAX_PICTURE_MB), (PICTURE_SIZE, PICTURE_SIZE))
+        return 'data:image/jpeg;base64,' + base64.b64encode(to_jpeg_bytes(image)).decode()
 
-        try:
-            upload.seek(0)
-            image = ImageOps.exif_transpose(Image.open(upload))  # keeps phone photos upright
-            image = ImageOps.fit(image.convert('RGB'), (PICTURE_SIZE, PICTURE_SIZE))
-            result = BytesIO()
-            image.save(result, format='JPEG', quality=85)
-        except OSError:
-            raise forms.ValidationError("That picture couldn't be opened. Try another one.")
 
-        return 'data:image/jpeg;base64,' + base64.b64encode(result.getvalue()).decode()
+# ---------- changing the password ----------
 
-    # Extra check: a birthday can't be after today.
-    def clean_date_of_birth(self):
-        dob = self.cleaned_data['date_of_birth']
-        if dob and dob > timezone.localdate():
-            raise forms.ValidationError("Date of birth can't be in the future.")
-        return dob
+class PasswordStartForm(forms.Form):
+    current_password = forms.CharField(widget=forms.PasswordInput)
+    new_password = forms.CharField(widget=forms.PasswordInput)
+    confirm_password = forms.CharField(widget=forms.PasswordInput)
+
+
+class PasswordCodeForm(forms.Form):
+    code = forms.CharField(max_length=6, min_length=6, widget=forms.TextInput(attrs={
+        'inputmode': 'numeric', 'autocomplete': 'one-time-code',
+    }))

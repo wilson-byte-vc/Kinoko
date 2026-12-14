@@ -8,34 +8,13 @@
 {% endblock %}
 
 {% block content %}
-    <section class="profile-card">
-        <div class="profile-top">
-            {% if profile.picture %}
-                <div class="avatar"><img src="{{ profile.picture }}" alt="Profile picture"></div>
-            {% else %}
-                <div class="avatar avatar-empty">{{ profile.display_name|default:"?"|slice:":1"|upper }}</div>
-            {% endif %}
-            <h1 class="profile-name">{{ profile.display_name|default:"Your name" }}</h1>
-        </div>
+    <!-- The card is its own file so HTMX can swap just this part after you press Save -->
+    {% include "profile_card.html" %}
 
-        <dl class="profile-details">
-            <dt>Date of birth</dt>
-            <dd>{{ profile.date_of_birth|date:"j F Y"|default:"Not set" }}</dd>
-
-            <!-- Interests: blank for now. The interest tags will show here later. -->
-            <dt>Interests</dt>
-            <dd></dd>
-
-            <dt>Bio</dt>
-            <dd>{{ profile.bio|default:"Not set" }}</dd>
-        </dl>
-
-        <h2>Edit profile</h2>
-        <!-- enctype is needed, or the picture file is not sent -->
-        <form method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit">Save</button>
-        </form>
+    <!-- The password steps swap inside this box -->
+    <section class="profile-card" id="password-box">
+        {% include "profile_password.html" %}
     </section>
+
+    <script src="{% static 'js/htmx.min.js' %}"></script>
 {% endblock %}

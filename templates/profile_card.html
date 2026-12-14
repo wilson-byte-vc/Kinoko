@@ -1,0 +1,66 @@
+<section class="profile-card" id="profile-card">
+    {% if saved %}
+        <p class="profile-notice">Saved.</p>
+    {% endif %}
+
+    <div class="profile-top">
+        {% if profile.picture %}
+            <div class="avatar"><img src="{{ profile.picture }}" alt="Profile picture"></div>
+        {% else %}
+            <div class="avatar avatar-empty">{{ profile.username|slice:":1"|upper }}</div>
+        {% endif %}
+        <h1 class="profile-name">{{ profile.username }}</h1>
+    </div>
+
+    <dl class="profile-details">
+        <dt>Email</dt>
+        <dd>{{ user.email }}</dd>
+
+        <dt>Date of birth</dt>
+        <dd>{{ profile.date_of_birth|date:"j F Y" }}</dd>
+
+        <dt>Gender</dt>
+        <dd>{{ profile.get_gender_display }}</dd>
+
+        <!-- Interests: blank for now. The interest tags will show here later. -->
+        <dt>Interests</dt>
+        <dd></dd>
+
+        <dt>Bio</dt>
+        <dd>{{ profile.bio|default:"Not set" }}</dd>
+    </dl>
+
+    <h2>Edit profile</h2>
+    <!--
+        hx-post: HTMX sends the form without reloading the page and puts the new card in place of the old one.
+        action + method: if HTMX isn't running, the form still works as a normal page submit.
+        enctype / hx-encoding: needed, or the picture file is not sent.
+    -->
+    <form class="profile-form" method="post" action="{% url 'profile_edit' %}" enctype="multipart/form-data"
+          hx-post="{% url 'profile_edit' %}" hx-encoding="multipart/form-data"
+          hx-target="#profile-card" hx-swap="outerHTML">
+        {% csrf_token %}
+
+        <div class="profile-field">
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+            <p id="username-status" class="profile-muted"></p>
+            <p class="profile-error">{{ form.username.errors.0 }}</p>
+        </div>
+
+        <div class="profile-field">
+            <label for="{{ form.bio.id_for_label }}">Bio</label>
+            {{ form.bio }}
+            <p class="profile-error">{{ form.bio.errors.0 }}</p>
+        </div>
+
+        <div class="profile-field">
+            <label for="{{ form.picture.id_for_label }}">Profile picture</label>
+            {{ form.picture }}
+            <label>{{ form.remove_picture }} Remove current picture</label>
+            <p class="profile-error">{{ form.picture.errors.0 }}</p>
+        </div>
+
+        <button type="submit" class="profile-btn profile-btn-primary">Save</button>
+    </form>
+</section>

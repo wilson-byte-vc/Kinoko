@@ -15,7 +15,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from pages import views
+from pages import views, profile_views
 from kinoko import account_views
 from django.urls import path
 
@@ -31,7 +31,12 @@ urlpatterns = [
     path('create/', views.create, name='create'),
     path('more/', views.more, name='more'), 
 
-    path('profile/', views.profile, name='profile'),
+    path('profile/', profile_views.profile, name='profile'),
+    path('profile/edit/', profile_views.profile_edit, name='profile_edit'),
+    path('profile/setup/', profile_views.profile_setup, name='profile_setup'),
+    path('profile/check-username/', profile_views.username_status, name='check_username'),
+    path('profile/password/', profile_views.password_change, name='profile_password'),
+    path('profile/password/confirm/', profile_views.password_confirm, name='profile_password_confirm'),
     path('posts/<int:post_id>/like/', views.like_post, name='like_post'),
 
     path('register/', account_views.register, name='register'),
