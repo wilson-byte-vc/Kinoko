@@ -31,7 +31,7 @@ urlpatterns = [
     path('search/', views.search, name='search'),
     path('notifications/', views.notifications, name='notifications'),
     path('create/', views.create, name='create'),
-    path('more/', views.more, name='more'),
+    path('settings/', views.settings, name='settings'),
 
     path('profile/', views.profile, name='profile'),
     path('posts/<int:post_id>/like/', views.like_post, name='like_post'),
