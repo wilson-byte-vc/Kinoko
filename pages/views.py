@@ -88,8 +88,8 @@ def create(request):
 
 @never_cache
 @login_required(login_url="landing")
-def more(request):
-    return render(request, 'more.html')
+def settings(request):
+    return render(request, 'settings.html')
 
 
 @never_cache
