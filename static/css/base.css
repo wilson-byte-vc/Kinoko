@@ -122,10 +122,69 @@ main {
 }
 
 /* reduce motion css code that isn't used until preference is built */
-/* @media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) {
     .sidebar,
     .sidebar__label {
         transition: none;
     }
-} */
+} 
+
+/* ---------- More: popup menu ---------- */
+.sidebar__more {
+    width: 100%;
+    border: 0;                      /* removes the normal button look */
+    background: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+.more-menu {
+    position: fixed;
+    inset: auto auto 80px 12px;     /* bottom left, just above More */
+    margin: 0;
+    width: 260px;
+    padding: 8px;
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    background: #1b2a4a;
+    color: var(--text);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+.more-menu__item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-sizing: border-box;
+    width: 100%;
+    height: 48px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.more-menu__item:hover {
+    background: var(--glass-hover);
+}
+
+.more-menu__item svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.more-menu__line {
+    margin: 8px -8px;
+    border: 0;
+    border-top: 1px solid var(--glass-border);
+}
 

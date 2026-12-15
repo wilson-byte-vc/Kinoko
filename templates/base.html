@@ -76,10 +76,37 @@
             </li>
         </ul>
 
-        <a class="sidebar__link" 	href="{% url 'more' %}">
+        <button class="sidebar__link sidebar__more" type="button" popovertarget="more-menu">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
             <span class="sidebar__label">More</span>
-        </a>
+        </button>
+
+        {% comment %} This is for the pop up after press more nav Button {% endcomment %}
+        <div class="more-menu" id="more-menu" popover>
+            <a class="more-menu__item" href="{% url 'more' %}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 17H5"/><path d="M19 7h-9"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+                Settings
+            </a>
+            <a class="more-menu__item" href="#">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                Your activity
+            </a>
+            <a class="more-menu__item" href="#">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                Saved
+            </a>
+            <button class="more-menu__item" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                Switch appearance
+            </button>
+            <button class="more-menu__item" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4"/><path d="M12 14h.01"/></svg>
+                Report a problem
+            </button>
+            <hr class="more-menu__line">
+            <button class="more-menu__item" type="button">Log out</button>
+        </div>
+        
     </nav>
     {% endblock %}
 
