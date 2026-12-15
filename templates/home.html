@@ -93,7 +93,7 @@
         <script src="{% static 'js/htmx.min.js' %}"></script>
 
     </div>
-    
+
 {% comment %} Section of the community section at home page {% endcomment %}
     <aside class="panel" aria-label="Messages and communities">
         {% comment %} Direct Messages to Friend {% endcomment %}
@@ -134,5 +134,10 @@
                 </li>
             {% endfor %}
         </ul>
+
+        <div class="panel__foot">
+            <a href="#">+ Join a community</a>
+            <a href="{% url 'search' %}">Discover</a>
+        </div>
     </aside>
 {% endblock %}

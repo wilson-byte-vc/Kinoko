@@ -284,7 +284,8 @@
     top: 20px;
     box-sizing: border-box;
     width: 300px;
-    height: 50vh;                   /* half the screen height */
+    height: 60vh;                   /* was 50vh */
+    min-height: 470px;              /* room for all five communities */
     display: flex;
     flex-direction: column;
     padding: 12px;
@@ -422,11 +423,27 @@
     scrollbar-width: none;          /* hides the scroll bar; the list still scrolls */
 }
 
+/* The bottom links drawn as two bubbles */
 .panel__foot {
-    display: flex;
-    justify-content: space-between;
-    padding: 10px 8px 0;
+    display: flex;                  /* puts the bubbles in a row, with their own space */
+    gap: 8px;
+    padding-top: 10px;
     border-top: 1px solid var(--glass-border);
+}
+
+.panel__foot a {
+    flex: auto;                     /* the two share the full width */
+    padding: 8px 10px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;           /* fully rounded ends */
+    background: var(--glass-hover);
+    text-align: center;
+    text-decoration: none;          /* removes the underline */
+    white-space: nowrap;            /* keeps the words on one line */
+}
+
+.panel__foot a:hover {
+    background: rgba(255, 255, 255, 0.35);
 }
 
 /* Placeholder colours until communities have real pictures */
