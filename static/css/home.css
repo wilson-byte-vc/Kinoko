@@ -358,6 +358,34 @@
     text-overflow: ellipsis;
 }
 
+/* Holds the icon, so the bubble can sit on its corner */
+.panel__icon {
+    position: relative;
+    flex: none;
+}
+
+.panel__avatar--square {
+    border-radius: 14px;            /* rounded square instead of a circle */
+}
+
+.panel__bubble {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-width: 18px;                /* grows wider for two digits */
+    height: 18px;
+    padding: 0 4px;
+    border: 2px solid #ffffff;
+    border-radius: 9px;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
 .panel__quiet {
     font-size: 0.85rem;
     color: var(--text-soft);

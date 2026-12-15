@@ -93,9 +93,10 @@
         <script src="{% static 'js/htmx.min.js' %}"></script>
 
     </div>
-
+    
+{% comment %} Section of the community section at home page {% endcomment %}
     <aside class="panel" aria-label="Messages and communities">
-
+        {% comment %} Direct Messages to Friend {% endcomment %}
         <a class="panel__row" href="{% url 'messages' %}">
             <span class="panel__avatar panel__avatar--dm">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
@@ -111,22 +112,27 @@
             <a href="#">See all</a>
         </div>
 
+        {% comment %} Community panel with examples {% endcomment %}
         <ul class="panel__list">
             {% for c in communities %}
                 <li>
                     <a class="panel__row" href="#">
-                        <span class="panel__avatar">{{ c.name|first }}</span>
+
+                        <span class="panel__icon">
+                            <span class="panel__avatar panel__avatar--square">{{ c.name|first }}</span>
+                            {% if c.unread %}
+                                <span class="panel__bubble">{{ c.unread }}<span class="u-sr-only"> unread</span></span>
+                            {% endif %}
+                        </span>
+
                         <span class="panel__text">
-                            <span class="panel__name">
-                                {{ c.name }}
-                            </span>
-                            <span class="panel__preview">
-                                {{ c.latest|default:"No messages yet" }}
-                            </span>
+                            <span class="panel__name">{{ c.name }}</span>
+                            <span class="panel__preview">{{ c.latest|default:"No messages yet" }}</span>
+                        </span>
+
                     </a>
                 </li>
             {% endfor %}
         </ul>
-
     </aside>
 {% endblock %}
