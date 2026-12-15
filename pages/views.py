@@ -4,6 +4,8 @@ from django.views.decorators.cache import never_cache
 from django.http import Http404
 from datetime import date
 from .forms import ProfileForm
+from django.views.decorators.http import require_POST
+from django.utils.http import url_has_allowed_host_and_scheme
 
 @never_cache
 def index(request):
@@ -140,3 +142,16 @@ def like_post(request, post_id):
             return render(request, 'like_button.html', {'post': with_like_state(request, post)})
 
     return redirect('home')
+
+# For the theme changing
+@require_POST
+def set_theme(request):
+    theme = request.POST.get("theme")
+    if theme in ("light", "dark"):
+        request.session["theme"] = theme
+
+    # go back to the page the person was on, but only if it is on this site
+    next_url = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+        return redirect("home")
+    return redirect(next_url)
