@@ -276,6 +276,8 @@
 .home-page .feed {
     flex: 0 1 470px;
     margin: 0;                      /* no big gap above the stories */
+    position: relative;
+    left: 50px;                     /* nudges the stories and post towards the box */
 }
 
 .panel {
