@@ -117,13 +117,12 @@
                     <a class="panel__row" href="#">
                         <span class="panel__avatar">{{ c.name|first }}</span>
                         <span class="panel__text">
-                            <span class="panel__name">{{ c.name }}</span>
-                            {% if c.unread %}
-                                <span class="panel__count">{{ c.unread }} new</span>
-                            {% else %}
-                                <span class="panel__quiet">No news</span>
-                            {% endif %}
-                        </span>
+                            <span class="panel__name">
+                                {{ c.name }}
+                            </span>
+                            <span class="panel__preview">
+                                {{ c.latest|default:"No messages yet" }}
+                            </span>
                     </a>
                 </li>
             {% endfor %}
