@@ -87,24 +87,45 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 17H5"/><path d="M19 7h-9"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
                 Settings
             </a>
+            
             <a class="more-menu__item" href="#">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                 Your activity
             </a>
+
             <a class="more-menu__item" href="#">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
                 Saved
             </a>
+
             <button class="more-menu__item" type="button">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
                 Switch appearance
             </button>
+
             <button class="more-menu__item" type="button">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4"/><path d="M12 14h.01"/></svg>
                 Report a problem
             </button>
+
             <hr class="more-menu__line">
-            <button class="more-menu__item" type="button">Log out</button>
+
+            <button class="more-menu__item" type="button" popovertarget="logout-card">
+                Log out
+            </button>
+        </div>
+
+        {% comment %} The Log out card: shown in the middle of the screen with a faded backdrop {% endcomment %}
+        <div class="popup-card" id="logout-card" popover>
+            <h2 class="popup-card__title">Log out of Kinoko?</h2>
+            <p class="popup-card__text">You will need to log in again to come back.</p>
+            <div class="popup-card__buttons">
+                <button class="popup-card__button" type="button" popovertarget="logout-card" popovertargetaction="hide">Cancel</button>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="popup-card__button popup-card__button--main" type="submit">Log out</button>
+                </form>
+            </div>
         </div>
         
     </nav>
