@@ -274,3 +274,12 @@ main {
 @keyframes card-fade {
     from { opacity: 0; }
 }
+
+/* Keep the panel open while the More menu is open */
+.sidebar:has(.more-menu:popover-open) {
+    width: 240px;
+}
+
+.sidebar:has(.more-menu:popover-open) .sidebar__label {
+    opacity: 1;
+}
