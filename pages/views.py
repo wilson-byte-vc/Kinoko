@@ -23,13 +23,14 @@ POSTS = [
         'comments': 14,
     },
 ]
+
 # Sample communities. Later these come from the database.
 COMMUNITIES = [
-    {'name': 'Badminton Club', 'unread': 5},
-    {'name': 'eSports Club', 'unread': 10},
-    {'name': 'Photography Club', 'unread': 0},
-    {'name': 'Hiking Society', 'unread': 38},
-    {'name': 'Coding Club', 'unread': 0},
+    {'name': 'Badminton Club', 'latest': 'Mika: Court is free at 5pm'},
+    {'name': 'eSports Club', 'latest': 'Arif: Who is joining tonight?'},
+    {'name': 'Photography Club', 'latest': 'Sofia: Uploaded the lake photos'},
+    {'name': 'Hiking Society', 'latest': 'Daniel: Meet at the main gate'},
+    {'name': 'Coding Club', 'latest': ''},
 ]
 
 # Adds "liked" and the like count to a post. Who liked what is kept in the session for now.

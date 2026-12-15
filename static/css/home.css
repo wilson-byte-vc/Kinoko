@@ -349,15 +349,13 @@
     text-overflow: ellipsis;
 }
 
-.panel__count {
-    align-self: flex-start;
-    margin-top: 2px;
-    padding: 0 8px;
-    border-radius: 10px;
-    background: #dc2626;
-    color: #ffffff;
+/* Latest message: one grey line, cut off with "..." if it is long */
+.panel__preview {
     font-size: 0.85rem;
-    font-weight: 700;
+    color: var(--text-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .panel__quiet {
@@ -393,6 +391,7 @@
     padding: 0;
     list-style: none;
     overflow-y: auto;               /* scrolls when there are more communities than fit */
+    scrollbar-width: none;          /* hides the scroll bar; the list still scrolls */
 }
 
 .panel__foot {
