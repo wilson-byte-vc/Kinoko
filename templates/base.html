@@ -16,7 +16,13 @@
     {% block extra_css %}{% endblock %}
 </head>
 
-<body class="{% block body_class %}{% endblock %}">
+<body class="{% block body_class %}{% endblock %}" hx-history="false"></body>>
+{% if request.user.is_authenticated %}
+    <div hx-get="{% url 'check_session' %}"
+         hx-trigger="load"
+         hx-swap="none">
+    </div>
+{% endif %}
   <!-- Sidebar area -->
    {% block navigation %}
     <nav class="sidebar" aria-label="Main">
