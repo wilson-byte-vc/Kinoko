@@ -87,7 +87,7 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 17H5"/><path d="M19 7h-9"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
                 Settings
             </a>
-            
+
             <a class="more-menu__item" href="#">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
                 Your activity
@@ -103,7 +103,7 @@
                 Switch appearance
             </button>
 
-            <button class="more-menu__item" type="button">
+            <button class="more-menu__item" type="button" popovertarget="report-card">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4"/><path d="M12 14h.01"/></svg>
                 Report a problem
             </button>
@@ -125,6 +125,17 @@
                     {% csrf_token %}
                     <button class="popup-card__button popup-card__button--main" type="submit">Log out</button>
                 </form>
+            </div>
+        </div>
+
+        {% comment %} The Report a problem card {% endcomment %}
+        <div class="popup-card" id="report-card" popover>
+            <h2 class="popup-card__title">Report a problem</h2>
+            <p class="popup-card__text">Something not working? Tell us what went wrong and we will look into it.</p>
+            <div class="popup-card__buttons">
+                <button class="popup-card__button" type="button" popovertarget="report-card" popovertargetaction="hide">Cancel</button>
+                {% comment %} TODO(backend): send this to the report page once it is built {% endcomment %}
+                <a class="popup-card__button popup-card__button--main" href="#">Continue to report</a>
             </div>
         </div>
         

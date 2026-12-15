@@ -453,3 +453,87 @@
 .panel__list li:nth-child(4n + 2) .panel__avatar { background: #a7f3d0; }
 .panel__list li:nth-child(4n + 3) .panel__avatar { background: #bfdbfe; }
 .panel__list li:nth-child(4n + 4) .panel__avatar { background: #fbcfe8; }
+
+
+/* ---------- Popup card in the middle of the screen ---------- */
+.popup-card {
+    width: min(360px, 90vw);
+    padding: 28px 24px 20px;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-card);
+    background: #1b2a4a;
+    color: var(--text);
+    text-align: center;
+}
+
+/* The faded, coloured area around the card */
+.popup-card::backdrop {
+    background: rgba(25, 20, 70, 0.55);
+    backdrop-filter: blur(6px);
+}
+
+.popup-card__title {
+    margin: 0 0 8px;
+    font-size: 1.2rem;
+}
+
+.popup-card__text {
+    margin: 0 0 20px;
+    color: var(--text-soft);
+}
+
+.popup-card__buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.popup-card__buttons form {
+    flex: 1;
+}
+
+.popup-card__button {
+    box-sizing: border-box;
+    flex: 1;
+    width: 100%;
+    height: 44px;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-pill);
+    background: var(--glass);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.popup-card__button:hover {
+    background: var(--glass-hover);
+}
+
+.popup-card__button--main {
+    border-color: transparent;
+    background: var(--accent-pink);
+    color: var(--accent-text);
+}
+
+.popup-card__button--main:hover {
+    background: var(--accent-lilac);
+}
+
+/* Fade in, but not for people who asked their device to reduce motion */
+@media (prefers-reduced-motion: no-preference) {
+    .popup-card:popover-open {
+        animation: card-in 0.2s ease;
+    }
+
+    .popup-card:popover-open::backdrop {
+        animation: card-fade 0.2s ease;
+    }
+}
+
+@keyframes card-in {
+    from { opacity: 0; transform: scale(0.96); }
+}
+
+@keyframes card-fade {
+    from { opacity: 0; }
+}
