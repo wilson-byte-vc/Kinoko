@@ -106,5 +106,28 @@
             </span>
         </a>
 
+                <div class="panel__head">
+            <h2>Your communities</h2>
+            <a href="#">See all</a>
+        </div>
+
+        <ul class="panel__list">
+            {% for c in communities %}
+                <li>
+                    <a class="panel__row" href="#">
+                        <span class="panel__avatar">{{ c.name|first }}</span>
+                        <span class="panel__text">
+                            <span class="panel__name">{{ c.name }}</span>
+                            {% if c.unread %}
+                                <span class="panel__count">{{ c.unread }} new</span>
+                            {% else %}
+                                <span class="panel__quiet">No news</span>
+                            {% endif %}
+                        </span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+
     </aside>
 {% endblock %}
