@@ -23,6 +23,14 @@ POSTS = [
         'comments': 14,
     },
 ]
+# Sample communities. Later these come from the database.
+COMMUNITIES = [
+    {'name': 'Badminton Club', 'unread': 5},
+    {'name': 'eSports Club', 'unread': 10},
+    {'name': 'Photography Club', 'unread': 0},
+    {'name': 'Hiking Society', 'unread': 38},
+    {'name': 'Coding Club', 'unread': 0},
+]
 
 # Adds "liked" and the like count to a post. Who liked what is kept in the session for now.
 def with_like_state(request, post):
@@ -43,7 +51,7 @@ def home(request):
         {'name': 'Jun', 'seen': True},
     ]
     posts = [with_like_state(request, p) for p in POSTS]
-    return render(request, 'home.html', {'stories': stories, 'posts': posts})
+    return render(request, 'home.html', {'stories': stories, 'posts': posts, 'communities': COMMUNITIES})
 
 
 @never_cache
