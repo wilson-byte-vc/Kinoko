@@ -98,7 +98,7 @@
                 Saved
             </a>
 
-            <button class="more-menu__item" type="button">
+            <button class="more-menu__item" type="button" popovertarget="appearance-panel">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
                 Switch appearance
             </button>
@@ -113,6 +113,48 @@
             <button class="more-menu__item" type="button" popovertarget="logout-card">
                 Log out
             </button>
+
+            {% comment %} Switch appearance panel: sits inside the menu so it closes together with it {% endcomment %}
+            <div class="appearance-panel" id="appearance-panel" popover>
+
+                <div class="appearance-panel__head">
+
+                    <button class="appearance-panel__back" 
+                        type="button" 
+                        popovertarget="appearance-panel" 
+                        popovertargetaction="hide" 
+                        aria-label="Back to the menu">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    </button>
+
+                    <h2 class="appearance-panel__title">
+                        Switch appearance
+                    </h2>
+
+                    <svg class="appearance-panel__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+
+                </div>
+
+                <form class="appearance-panel__row" 
+                    method="post" 
+                    action="{% url 'set_theme' %}">
+
+                    {% csrf_token %}
+
+                    <input type="hidden" name="next" value="{{ request.path }}">
+
+                    <span id="dark-mode-label">Dark mode</span>
+
+                    <button class="switch" type="submit" 
+                            role="switch" 
+                            aria-labelledby="dark-mode-label"
+                            aria-checked="{% if request.session.theme == 'dark' %}true{% else %}false{% endif %}"
+                            name="theme" 
+                            value="{% if request.session.theme == 'dark' %}light{% else %}dark{% endif %}">
+                    </button>
+                    
+                </form>
+            </div>
         </div>
 
         {% comment %} The Log out card: shown in the middle of the screen with a faded backdrop {% endcomment %}
