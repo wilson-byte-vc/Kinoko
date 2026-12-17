@@ -4,7 +4,7 @@ body {
     font-family: system-ui, sans-serif;
     color: var(--text);
     background:
-        linear-gradient(rgba(10, 25, 55, 0.35), rgba(10, 25, 55, 0.55)),
+        var(--scenery-tint),
         var(--scenery-image),
         linear-gradient(var(--sky-top), var(--sky-bottom));
     background-size: cover;    /* Scales the photo to fill the whole window without stretching it, cropping whatever overflows.*/
