@@ -155,3 +155,16 @@ def set_theme(request):
     if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
         return redirect("home")
     return redirect(next_url)
+
+@never_cache
+@login_required(login_url="landing")
+def activity(request):
+    # which tab: /activity/ is Likes, /activity/?tab=comments is Comments
+    tab = "comments" if request.GET.get("tab") == "comments" else "likes"
+
+    posts_by_id = {p["id"]: p for p in POSTS}
+    liked_ids = request.session.get("liked_posts", [])
+    # reversed, so the newest like comes first
+    posts = [posts_by_id[i] for i in reversed(liked_ids) if i in posts_by_id]
+
+    return render(request, "activity.html", {"tab": tab, "posts": posts})
