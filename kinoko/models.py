@@ -38,3 +38,6 @@ class StudentVerification(models.Model):
     # Which account this belongs to. OneToOne = one account has at most one verification row.
     # CASCADE = if the account is deleted, this row is deleted with it.
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+
+    # The ID number typed at sign-up. unique=True stops two accounts using the same ID.
+    student_id = models.CharField(max_length=10, unique=True)
