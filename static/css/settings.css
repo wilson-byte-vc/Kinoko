@@ -77,3 +77,10 @@
 .settings__item[aria-current="page"] {
     background: var(--glass-hover);
 }
+
+/* The divider above Log out */
+.settings__line {
+    margin: 16px 18px;
+    border: 0;
+    border-top: 1px solid var(--glass-border);
+}
