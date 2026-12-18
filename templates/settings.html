@@ -36,5 +36,38 @@
         {# Not a link: it opens the "Log out of Kinoko?" card that already lives in base.html #}
         <button class="settings__item" type="button" popovertarget="logout-card">Log out</button>
     </div>
+
+    {# ---------- Right column: the section that is open ---------- #}
+    <div class="settings__main">
+        {% if section == "appearance" %}
+            <h2 class="settings__heading">Appearance</h2>
+
+            {# Same form as the one in the More menu, so it uses the same set_theme view #}
+            <form class="settings__row" method="post" action="{% url 'set_theme' %}">
+                {% csrf_token %}
+                {# After the page reloads, come back to this section (get_full_path keeps the "?section=...") #}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+                {# This id must differ from the one in base.html, because ids have to be unique on a page #}
+                <span id="settings-dark-label">Dark mode</span>
+                <button class="switch" type="submit"
+                        role="switch"
+                        aria-labelledby="settings-dark-label"
+                        aria-checked="{% if request.session.theme == 'dark' %}true{% else %}false{% endif %}"
+                        name="theme"
+                        value="{% if request.session.theme == 'dark' %}light{% else %}dark{% endif %}">
+                </button>
+            </form>
+        {% else %}
+            <h2 class="settings__heading">Account</h2>
+
+            <div class="settings__row">
+                <span>Password</span>
+                {# A normal link to Yuji's change-password page #}
+                <a class="settings__button" href="{% url 'password_change' %}">Change password</a>
+            </div>
+        {% endif %}
+    </div>
+
 </section>
 {% endblock %}
