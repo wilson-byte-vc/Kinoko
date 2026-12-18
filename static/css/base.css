@@ -1,43 +1,63 @@
+/* =====================================================================
+   base.css  -  styles shared by every page
+
+   What is in this file, in order:
+     1. Page background and main area   (body, main)
+     2. Side bar                         (.sidebar and its parts)
+     3. More menu                        (.more-menu)
+     4. Popup cards                      (.popup-card: Log out, Report a problem)
+     5. Switch appearance panel          (.appearance-panel, .switch)
+
+   Colours and sizes come from the variables in color.css, for example
+   var(--glass). Change them there, not here.
+
+   Class names follow the pattern  block__part--variation:
+     popup-card               the box itself
+     popup-card__button       a part inside the box
+     popup-card__button--main a different version of that part
+   ===================================================================== */
+
+
+/* =====================================================================
+   1. PAGE BACKGROUND AND MAIN AREA
+   ===================================================================== */
+
 body {
     margin: 0;
     min-height: 100vh;
     font-family: system-ui, sans-serif;
     color: var(--text);
+
+    /* Three layers, top to bottom: the dark tint (changes with dark mode),
+       the Fuji photo, and a sky-colour gradient as a fallback if the photo fails. */
     background:
         var(--scenery-tint),
         var(--scenery-image),
         linear-gradient(var(--sky-top), var(--sky-bottom));
-    background-size: cover;    /* Scales the photo to fill the whole window without stretching it, cropping whatever overflows.*/
-    background-position: center;    /* When it crops, it keeps the middle, so Fuji's peak stays in view.*/
-    background-attachment: fixed;   /* Pins the background to the window. Content scrolls over it while Fuji stays still.*/
+    background-size: cover;         /* Scales the photo to fill the window without stretching it, cropping the overflow. */
+    background-position: center;    /* When it crops, it keeps the middle, so Fuji's peak stays in view. */
+    background-attachment: fixed;   /* Pins the background to the window. Content scrolls over it while Fuji stays still. */
 }
 
-/* The side panel */
-.sidebar {
-    position: fixed;     /* stays put when the page scrolls */
-    top: 0;
-    left: 0;
-    bottom: 0;           /* top + bottom 0 = full height */
-    width: 72px;
-    background: var(--glass);
-    backdrop-filter: blur(var(--blur));
-    border-right: 1px solid var(--glass-border);
-}
-
+/* The part of the page next to the side bar */
 main {
-    margin-left: 72px;   /* so the content isn't hidden under the panel */
+    margin-left: 72px;   /* so the content isn't hidden under the closed side bar */
     padding: 20px 40px;
 }
 
-/* Navigation Bar */
-/* ---------- Side panel ---------- */
+
+/* =====================================================================
+   2. SIDE BAR  (<nav class="sidebar"> in base.html)
+   ===================================================================== */
+
+/* The bar itself: a glass strip fixed to the left edge */
 .sidebar {
-    position: fixed;
+    position: fixed;             /* stays put when the page scrolls */
     top: 0;
     left: 0;
-    bottom: 0;
+    bottom: 0;                   /* top + bottom 0 = full height */
     z-index: 10;                 /* stays above page content */
-    width: 72px;
+    width: 72px;                 /* closed width: icons only */
     box-sizing: border-box;      /* padding counts inside the 72px */
     padding: 20px 12px;
     display: flex;
@@ -46,17 +66,22 @@ main {
     background: var(--glass);
     backdrop-filter: blur(var(--blur));
     border-right: 1px solid var(--glass-border);
-    transition: width 0.2s ease;
+    transition: width 0.2s ease; /* slides open and closed */
 }
 
-/* Widen on hover, or when Tab moves into it */
+/* Open the bar: when the mouse is on it, or when Tab moves keyboard focus into it */
 .sidebar:hover,
 .sidebar:focus-within {
     width: 240px;
 }
-/* focus within allow item in the sidebar to be able to use tab and enter to enter other pages */
 
-/* The middle group of buttons */
+/* Also keep the bar open while the More menu is open, even if the mouse moves away.
+   :has() means "a sidebar that contains an open More menu". */
+.sidebar:has(.more-menu:popover-open) {
+    width: 240px;
+}
+
+/* The middle group of links (Home, Reels, Messages ...) */
 .sidebar__menu {
     list-style: none;            /* no bullet points */
     margin: 0;
@@ -68,7 +93,7 @@ main {
     gap: 4px;
 }
 
-/* Each button */
+/* One row in the bar: an icon and a label */
 .sidebar__link {
     display: flex;
     align-items: center;
@@ -76,28 +101,28 @@ main {
     height: 48px;
     padding: 0 12px;
     border-radius: 12px;
-    color: var(--text);
-    text-decoration: none;                   /* Links default to blue and purple, so turn it plain white */
-    white-space: nowrap;         /* labels never wrap onto 2 lines, Removes the underline that browsers add to links.*/
+    color: var(--text);          /* links are blue and purple by default, so make them plain white */
+    text-decoration: none;       /* removes the underline browsers add to links */
+    white-space: nowrap;         /* labels never wrap onto 2 lines */
 }
 
 .sidebar__link:hover {
     background: var(--glass-hover);
 }
 
-/* the Icon drawn using AI */
+/* The icons (drawn as lines, not filled shapes) */
 .sidebar__link svg {
     width: 24px;
     height: 24px;
     flex-shrink: 0;              /* icon never gets squashed */
-    fill: none;                   /* leave the inside of the shapes empty */
-    stroke: currentColor;                   /* no color inside */
-    stroke-width: 2;                   /* line thickness */
-    stroke-linecap: round;                   /* line ends are rounded */
-    stroke-linejoin: round;                   /* corners where lines meet are rounded */
+    fill: none;                  /* leave the inside of the shapes empty */
+    stroke: currentColor;        /* line colour follows the text colour */
+    stroke-width: 2;             /* line thickness */
+    stroke-linecap: round;       /* line ends are rounded */
+    stroke-linejoin: round;      /* corners where lines meet are rounded */
 }
 
-/* Logo */
+/* The mushroom at the top */
 .sidebar__logo {
     width: 24px;
     font-size: 22px;
@@ -105,12 +130,13 @@ main {
     flex-shrink: 0;
 }
 
+/* The word "Kinoko" next to the mushroom */
 .sidebar__brand .sidebar__label {
     font-size: 1.3rem;
     font-weight: 700;
 }
 
-/* Labels: invisible until the panel opens */
+/* Labels: invisible while the bar is closed, visible when it opens */
 .sidebar__label {
     opacity: 0;
     transition: opacity 0.15s ease;
@@ -121,15 +147,26 @@ main {
     opacity: 1;
 }
 
-/* reduce motion css code that isn't used until preference is built */
+/* Same "keep open" rule as above, for the labels */
+.sidebar:has(.more-menu:popover-open) .sidebar__label {
+    opacity: 1;
+}
+
+/* People who turned on "reduce motion" on their device get no sliding or fading */
 @media (prefers-reduced-motion: reduce) {
     .sidebar,
     .sidebar__label {
         transition: none;
     }
-} 
+}
 
-/* ---------- More: popup menu ---------- */
+
+/* =====================================================================
+   3. MORE MENU  (the popup that opens above the More button)
+   ===================================================================== */
+
+/* The More button at the bottom of the bar.
+   It also has .sidebar__link, so it only needs the button look removed. */
 .sidebar__more {
     width: 100%;
     border: 0;                      /* removes the normal button look */
@@ -138,6 +175,8 @@ main {
     cursor: pointer;
 }
 
+/* The dark popup box. The Switch appearance panel shares this look and position,
+   so one rule styles both. */
 .more-menu,
 .appearance-panel {
     position: fixed;
@@ -152,20 +191,22 @@ main {
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
 }
 
+/* One row in the menu: Settings, Your activity, Saved, Switch appearance,
+   Report a problem, Log out. Links and buttons both use it. */
 .more-menu__item {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 14px;                      /* space between icon and text */
     box-sizing: border-box;
     width: 100%;
     height: 48px;
     padding: 0 12px;
-    border: 0;
+    border: 0;                      /* buttons: remove the default border */
     border-radius: 10px;
     background: none;
-    color: inherit;
+    color: inherit;                 /* buttons and links take the menu's text colour */
     font: inherit;
-    text-decoration: none;
+    text-decoration: none;          /* links: no underline */
     cursor: pointer;
 }
 
@@ -183,15 +224,23 @@ main {
     stroke-linejoin: round;
 }
 
+/* The thin divider above Log out */
 .more-menu__line {
-    margin: 8px -8px;
+    margin: 8px -8px;               /* negative sides: the line reaches the menu's edges */
     border: 0;
     border-top: 1px solid var(--glass-border);
 }
 
-/* ---------- Popup card in the middle of the screen ---------- */
+
+/* =====================================================================
+   4. POPUP CARDS  (Log out and Report a problem, shown in the middle)
+   Opened with popovertarget in base.html.
+   ===================================================================== */
+
+/* The card box. Do not give it a "display" value: a popover is hidden by
+   display: none, and overriding that makes the card always visible. */
 .popup-card {
-    width: min(360px, 90vw);
+    width: min(360px, 90vw);        /* 360px, but never wider than 90% of the screen */
     padding: 28px 24px 20px;
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-card);
@@ -200,7 +249,7 @@ main {
     text-align: center;
 }
 
-/* The faded, coloured area around the card */
+/* Not a box: the faded, coloured area around the card */
 .popup-card::backdrop {
     background: rgba(25, 20, 70, 0.55);
     backdrop-filter: blur(6px);
@@ -216,15 +265,18 @@ main {
     color: var(--text-soft);
 }
 
+/* The row holding the two buttons side by side */
 .popup-card__buttons {
     display: flex;
     gap: 12px;
 }
 
+/* The Log out button sits inside a form, so the form must take half the row */
 .popup-card__buttons form {
     flex: 1;
 }
 
+/* A pill button: Cancel, Log out, Continue to report */
 .popup-card__button {
     display: flex;                  /* lets a link look like a button too */
     align-items: center;
@@ -247,6 +299,7 @@ main {
     background: var(--glass-hover);
 }
 
+/* The pink version, for the main action */
 .popup-card__button--main {
     border-color: transparent;
     background: var(--accent-pink);
@@ -257,7 +310,8 @@ main {
     background: var(--accent-lilac);
 }
 
-/* Fade in, but not for people who asked their device to reduce motion */
+/* Fade in when opened, but not for people who asked their device to reduce motion.
+   :popover-open matches the card only while it is open. */
 @media (prefers-reduced-motion: no-preference) {
     .popup-card:popover-open {
         animation: card-in 0.2s ease;
@@ -268,6 +322,7 @@ main {
     }
 }
 
+/* "from" is the starting point; the card ends in its normal look */
 @keyframes card-in {
     from { opacity: 0; transform: scale(0.96); }
 }
@@ -276,18 +331,13 @@ main {
     from { opacity: 0; }
 }
 
-/* Keep the panel open while the More menu is open */
-.sidebar:has(.more-menu:popover-open) {
-    width: 240px;
-}
 
-.sidebar:has(.more-menu:popover-open) .sidebar__label {
-    opacity: 1;
-}
+/* =====================================================================
+   5. SWITCH APPEARANCE PANEL  (opens on top of the More menu)
+   It sits inside the More menu in base.html, so closing the menu closes it.
+   ===================================================================== */
 
-/* ---------- Switch appearance panel (opens on top of the More menu) ---------- */
-
-/* While the panel is open, hide the menu itself so only the panel shows */
+/* While the panel is open, hide the menu's own box and rows so only the panel shows */
 .more-menu:has(> .appearance-panel:popover-open) {
     background: transparent;
     border-color: transparent;
@@ -299,10 +349,13 @@ main {
     display: none;
 }
 
+/* Must stay below the shared .more-menu, .appearance-panel rule in section 3,
+   so this padding wins over that rule's padding: 8px. */
 .appearance-panel {
     padding: 0;
 }
 
+/* Top row: back arrow, title, moon icon */
 .appearance-panel__head {
     display: flex;
     align-items: center;
@@ -312,14 +365,15 @@ main {
 }
 
 .appearance-panel__title {
-    flex: 1;
+    flex: 1;                        /* takes the free space, pushing the moon to the right */
     margin: 0;
     font-size: 1rem;
 }
 
+/* The round back-arrow button */
 .appearance-panel__back {
     display: grid;
-    place-items: center;
+    place-items: center;            /* centres the arrow in the circle */
     width: 28px;
     height: 28px;
     padding: 0;
@@ -334,6 +388,7 @@ main {
     background: var(--glass-hover);
 }
 
+/* The back arrow and the moon: line icons, like the ones in the menu */
 .appearance-panel__back svg,
 .appearance-panel__icon {
     width: 22px;
@@ -345,6 +400,7 @@ main {
     stroke-linejoin: round;
 }
 
+/* The "Dark mode" row: label on the left, switch on the right */
 .appearance-panel__row {
     display: flex;
     align-items: center;
@@ -352,20 +408,21 @@ main {
     padding: 18px 16px;
 }
 
-/* On / off switch: a button that looks like a switch */
+/* The on / off switch: a button drawn as a pill */
 .switch {
-    position: relative;
+    position: relative;             /* the white circle is positioned inside it */
     width: 44px;
     height: 26px;
     padding: 0;
     border: 0;
     border-radius: var(--radius-pill);
-    background: var(--glass-hover);
+    background: var(--glass-hover); /* off colour */
     cursor: pointer;
 }
 
+/* Not a button: the white circle inside the switch */
 .switch::after {
-    content: "";
+    content: "";                    /* a pseudo-element needs content to show */
     position: absolute;
     top: 3px;
     left: 3px;
@@ -375,6 +432,7 @@ main {
     background: #ffffff;
 }
 
+/* On: pink, with the circle moved to the right */
 .switch[aria-checked="true"] {
     background: var(--accent-pink);
 }
@@ -383,6 +441,7 @@ main {
     transform: translateX(18px);
 }
 
+/* Slide the circle smoothly, unless the device asked for reduced motion */
 @media (prefers-reduced-motion: no-preference) {
     .switch::after {
         transition: transform 0.15s ease;
