@@ -9,14 +9,32 @@
 {% endblock %}
 
 {% block content %}
-    <h1>More</h1>
-    <a href="{% url 'password_change' %}">
-        Change Password
-    </a>
-   <form method="POST" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button class="button button--primary" type="submit">
-            Log out
-        </button>
-    </form>
+<section class="settings">
+        {# ---------- Left column: the list of settings ---------- #}
+    <div class="settings__side">
+        <h1 class="settings__title">Settings</h1>
+
+        <p class="settings__group">Your account</p>
+        {# aria-current="page" marks the open section; step 3 uses it to highlight the row #}
+        {# {% url 'settings' %} is /settings/ with no "?", so this link opens Account #}
+        <a class="settings__item" href="{% url 'settings' %}" {% if section == "account" %}aria-current="page"{% endif %}>
+            {# person icon; aria-hidden because the word next to it already says what it is #}
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
+            Account
+        </a>
+
+        <p class="settings__group">Preferences</p>
+        {# href="?section=appearance" keeps the same page and only adds the query; the view reads it #}
+        <a class="settings__item" href="?section=appearance" {% if section == "appearance" %}aria-current="page"{% endif %}>
+            {# moon icon #}
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            Appearance
+        </a>
+
+        <hr class="settings__line">
+
+        {# Not a link: it opens the "Log out of Kinoko?" card that already lives in base.html #}
+        <button class="settings__item" type="button" popovertarget="logout-card">Log out</button>
+    </div>
+</section>
 {% endblock %}
