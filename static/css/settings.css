@@ -51,3 +51,22 @@
     font-size: 0.85rem;
     font-weight: 600;
 }
+
+/* One row in the list. The two links and the Log out button all use it. */
+.settings__item {
+    display: flex;
+    align-items: center;                 /* icon and text on the same line */
+    gap: 14px;                           /* space between icon and text */
+    box-sizing: border-box;
+    width: calc(100% - 16px);            /* the column width minus 8px of space on each side */
+    height: 48px;
+    margin: 0 8px;
+    padding: 0 10px;
+    border: 0;                           /* buttons: remove the default border */
+    border-radius: 10px;
+    background: none;                    /* buttons: remove the default grey */
+    color: inherit;                      /* links and buttons take the normal text colour */
+    font: inherit;
+    text-decoration: none;               /* links: no underline */
+    cursor: pointer;
+}
