@@ -168,3 +168,13 @@ def activity(request):
     posts = [posts_by_id[i] for i in reversed(liked_ids) if i in posts_by_id]
 
     return render(request, "activity.html", {"tab": tab, "posts": posts})
+
+@never_cache
+@login_required(login_url="landing")
+def saved(request):
+    posts_by_id = {p["id"]: p for p in POSTS}
+    saved_ids = request.session.get("saved_posts", [])
+    # reversed, so the newest save comes first
+    posts = [posts_by_id[i] for i in reversed(saved_ids) if i in posts_by_id]
+
+    return render(request, "saved.html", {"posts": posts})
