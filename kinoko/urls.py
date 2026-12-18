@@ -31,7 +31,11 @@ urlpatterns = [
     path('search/', views.search, name='search'),
     path('notifications/', views.notifications, name='notifications'),
     path('create/', views.create, name='create'),
-    path('more/', views.more, name='more'),
+    path('activity/', views.activity, name='activity'),
+    path('saved/', views.saved, name='saved'),
+
+    path('settings/', views.settings, name='settings'),
+    path('theme/', views.set_theme, name='set_theme'),
 
     path('profile/', views.profile, name='profile'),
     path('posts/<int:post_id>/like/', views.like_post, name='like_post'),
@@ -42,7 +46,9 @@ urlpatterns = [
     path('toggle-password/', account_views.toggle_password, name='toggle_password'),
     path('verify/<uid>/<token>/', account_views.verify_email, name='verify_email'),
     path('resend-verification/', account_views.resend_verification, name='resend_verification'),
+
     path('login/', account_views.login_view, name ='login'),
+
     path('logout/', account_views.logout_view, name='logout'),
     path('check-session/', account_views.check_session, name='check_session'),
 

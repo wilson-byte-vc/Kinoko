@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="{{ request.session.theme|default:'light' }}">
   
 
 <head>
@@ -16,7 +16,7 @@
     {% block extra_css %}{% endblock %}
 </head>
 
-<body class="{% block body_class %}{% endblock %}" hx-history="false"></body>>
+<body class="{% block body_class %}{% endblock %}" hx-history="false">
 {% if request.user.is_authenticated %}
     <div hx-get="{% url 'check_session' %}"
          hx-trigger="load"
@@ -76,10 +76,111 @@
             </li>
         </ul>
 
-        <a class="sidebar__link" 	href="{% url 'more' %}">
+        <button class="sidebar__link sidebar__more" type="button" popovertarget="more-menu">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
             <span class="sidebar__label">More</span>
-        </a>
+        </button>
+
+        {% comment %} This is for the pop up after press more nav Button {% endcomment %}
+        <div class="more-menu" id="more-menu" popover>
+            <a class="more-menu__item" href="{% url 'settings' %}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 17H5"/><path d="M19 7h-9"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+                Settings
+            </a>
+
+            <a class="more-menu__item" href="{% url 'activity' %}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                Your activity
+            </a>
+
+            <a class="more-menu__item" href="{% url 'saved' %}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                Saved
+            </a>
+
+            <button class="more-menu__item" type="button" popovertarget="appearance-panel">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                Switch appearance
+            </button>
+
+            <button class="more-menu__item" type="button" popovertarget="report-card">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4"/><path d="M12 14h.01"/></svg>
+                Report a problem
+            </button>
+
+            <hr class="more-menu__line">
+
+            <button class="more-menu__item" type="button" popovertarget="logout-card">
+                Log out
+            </button>
+
+            {% comment %} Switch appearance panel: sits inside the menu so it closes together with it {% endcomment %}
+            <div class="appearance-panel" id="appearance-panel" popover>
+
+                <div class="appearance-panel__head">
+
+                    <button class="appearance-panel__back" 
+                        type="button" 
+                        popovertarget="appearance-panel" 
+                        popovertargetaction="hide" 
+                        aria-label="Back to the menu">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    </button>
+
+                    <h2 class="appearance-panel__title">
+                        Switch appearance
+                    </h2>
+
+                    <svg class="appearance-panel__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+
+                </div>
+
+                <form class="appearance-panel__row" 
+                    method="post" 
+                    action="{% url 'set_theme' %}">
+
+                    {% csrf_token %}
+
+                    <input type="hidden" name="next" value="{{ request.path }}">
+
+                    <span id="dark-mode-label">Dark mode</span>
+
+                    <button class="switch" type="submit" 
+                            role="switch" 
+                            aria-labelledby="dark-mode-label"
+                            aria-checked="{% if request.session.theme == 'dark' %}true{% else %}false{% endif %}"
+                            name="theme" 
+                            value="{% if request.session.theme == 'dark' %}light{% else %}dark{% endif %}">
+                    </button>
+                    
+                </form>
+            </div>
+        </div>
+
+        {% comment %} The Log out card: shown in the middle of the screen with a faded backdrop {% endcomment %}
+        <div class="popup-card" id="logout-card" popover>
+            <h2 class="popup-card__title">Log out of Kinoko?</h2>
+            <p class="popup-card__text">You will need to log in again to come back.</p>
+            <div class="popup-card__buttons">
+                <button class="popup-card__button" type="button" popovertarget="logout-card" popovertargetaction="hide">Cancel</button>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="popup-card__button popup-card__button--main" type="submit">Log out</button>
+                </form>
+            </div>
+        </div>
+
+        {% comment %} The Report a problem card {% endcomment %}
+        <div class="popup-card" id="report-card" popover>
+            <h2 class="popup-card__title">Report a problem</h2>
+            <p class="popup-card__text">Something not working? Tell us what went wrong and we will look into it.</p>
+            <div class="popup-card__buttons">
+                <button class="popup-card__button" type="button" popovertarget="report-card" popovertargetaction="hide">Cancel</button>
+                {% comment %} TODO(backend): send this to the report page once it is built {% endcomment %}
+                <a class="popup-card__button popup-card__button--main" href="#">Continue to report</a>
+            </div>
+        </div>
+        
     </nav>
     {% endblock %}
 

@@ -1,0 +1,86 @@
+/* ---------- Settings page ---------- */
+
+/* The whole page is one glass box with two columns.
+   It is the same box as the Your activity page. */
+.settings {
+    display: flex;                       /* puts the left and right columns side by side */
+    box-sizing: border-box;              /* width and height include the border */
+    max-width: 1000px;                   /* never wider than this on a big screen */
+    min-height: calc(100vh - 40px);      /* nearly the full screen height; 40px = main's top and bottom padding */
+    margin: 0 auto;                      /* centres the box */
+    overflow: hidden;                    /* keeps the columns inside the rounded corners */
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-card);
+    background: var(--glass);            /* see-through colour */
+    backdrop-filter: blur(var(--blur));  /* blurs the Fuji photo behind the box */
+}
+
+/* Every icon on this page: same size, drawn as an outline in the text colour */
+.settings svg {
+    flex-shrink: 0;                      /* the icon never gets squashed by a long label */
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;                /* takes the colour of the text next to it */
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- Left column ---------- */
+.settings__side {
+    flex-shrink: 0;                      /* stays 260px wide, the right column takes the rest */
+    box-sizing: border-box;
+    width: 260px;
+    padding-bottom: 16px;
+    border-right: 1px solid var(--glass-border);   /* the line between the two columns */
+}
+
+/* The "Settings" heading at the top of the left column */
+.settings__title {
+    margin: 0;
+    padding: 20px 18px;
+    border-bottom: 1px solid var(--glass-border);
+    font-size: 1.15rem;
+}
+
+/* The small heading above a group: "Your account", "Preferences" */
+.settings__group {
+    margin: 20px 18px 8px;               /* more space above than below, so it belongs to the items under it */
+    color: var(--text-soft);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* One row in the list. The two links and the Log out button all use it. */
+.settings__item {
+    display: flex;
+    align-items: center;                 /* icon and text on the same line */
+    gap: 14px;                           /* space between icon and text */
+    box-sizing: border-box;
+    width: calc(100% - 16px);            /* the column width minus 8px of space on each side */
+    height: 48px;
+    margin: 0 8px;
+    padding: 0 10px;
+    border: 0;                           /* buttons: remove the default border */
+    border-radius: 10px;
+    background: none;                    /* buttons: remove the default grey */
+    color: inherit;                      /* links and buttons take the normal text colour */
+    font: inherit;
+    text-decoration: none;               /* links: no underline */
+    cursor: pointer;
+}
+
+/* Lit up when the mouse is over it, and for the section that is open
+   (the template puts aria-current="page" on that row) */
+.settings__item:hover,
+.settings__item[aria-current="page"] {
+    background: var(--glass-hover);
+}
+
+/* The divider above Log out */
+.settings__line {
+    margin: 16px 18px;
+    border: 0;
+    border-top: 1px solid var(--glass-border);
+}
