@@ -14,3 +14,15 @@
     background: var(--glass);            /* see-through colour */
     backdrop-filter: blur(var(--blur));  /* blurs the Fuji photo behind the box */
 }
+
+/* Every icon on this page: same size, drawn as an outline in the text colour */
+.settings svg {
+    flex-shrink: 0;                      /* the icon never gets squashed by a long label */
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;                /* takes the colour of the text next to it */
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
