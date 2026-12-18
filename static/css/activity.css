@@ -134,3 +134,11 @@
     color: var(--text);
     font-weight: 600;
 }
+
+/* ---------- Saved page (shares the box and grid above) ---------- */
+.activity__heading {
+    margin: 0;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--glass-border);
+    font-size: 1.15rem;
+}

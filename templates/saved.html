@@ -7,3 +7,25 @@
     {# the Saved page uses the same box and grid as Your activity #}
     <link rel="stylesheet" href="{% static 'css/activity.css' %}">
 {% endblock %}
+
+{% block content %}
+<section class="activity">
+    <div class="activity__main">
+        <h1 class="activity__heading">Saved</h1>
+
+        {% if posts %}
+            <h2 class="activity__sort">All posts</h2>
+            <ul class="activity__grid">
+                {% for post in posts %}
+                    <li><img src="{% static post.photo %}" alt="Photo posted by {{ post.author }}"></li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="activity__empty">
+                <p>You haven't saved any posts yet.</p>
+                <a href="{% url 'home' %}">Go to Home</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
