@@ -43,3 +43,11 @@
     border-bottom: 1px solid var(--glass-border);
     font-size: 1.15rem;
 }
+
+/* The small heading above a group: "Your account", "Preferences" */
+.settings__group {
+    margin: 20px 18px 8px;               /* more space above than below, so it belongs to the items under it */
+    color: var(--text-soft);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
