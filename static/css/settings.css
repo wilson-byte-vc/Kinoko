@@ -26,3 +26,12 @@
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+
+/* ---------- Left column ---------- */
+.settings__side {
+    flex-shrink: 0;                      /* stays 260px wide, the right column takes the rest */
+    box-sizing: border-box;
+    width: 260px;
+    padding-bottom: 16px;
+    border-right: 1px solid var(--glass-border);   /* the line between the two columns */
+}
