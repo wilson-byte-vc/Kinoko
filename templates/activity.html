@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Your activity · Kinoko{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/activity.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="activity">
+
+    {# ---------- Left column ---------- #}
+    <div class="activity__side">
+        <h1 class="activity__title">Your activity</h1>
+
+        <div class="activity__menu activity__menu--current">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>
+            <div>
+                <p class="activity__name">Interactions</p>
+                <p class="activity__hint">Review your likes and comments.</p>
+            </div>
+        </div>
+
+        <div class="activity__menu activity__menu--soon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+            <div>
+                <p class="activity__name">Photos and videos</p>
+                <p class="activity__hint">Coming soon</p>
+            </div>
+        </div>
+
+        <div class="activity__menu activity__menu--soon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+            <div>
+                <p class="activity__name">Account history</p>
+                <p class="activity__hint">Coming soon</p>
+            </div>
+        </div>
+    </div>
+
+    {# ---------- Right column ---------- #}
+    <div class="activity__main">
+        <nav class="activity__tabs" aria-label="Interaction type">
+            <a class="activity__tab" href="{% url 'activity' %}" {% if tab == "likes" %}aria-current="page"{% endif %}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                Likes
+            </a>
+            <a class="activity__tab" href="?tab=comments" {% if tab == "comments" %}aria-current="page"{% endif %}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                Comments
+            </a>
+        </nav>
+
+        {% if tab == "comments" %}
+            <p class="activity__empty">Commenting isn't built yet.</p>
+        {% elif posts %}
+            <h2 class="activity__sort">Newest to oldest</h2>
+            <ul class="activity__grid">
+                {% for post in posts %}
+                    <li><img src="{% static post.photo %}" alt="Photo posted by {{ post.author }}"></li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="activity__empty">
+                <p>You haven't liked any posts yet.</p>
+                <a href="{% url 'home' %}">Go to Home</a>
+            </div>
+        {% endif %}
+    </div>
+
+</section>
+{% endblock %}
