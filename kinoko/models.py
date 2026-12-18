@@ -22,3 +22,19 @@ class LoginAttempt(models.Model):
         null=True,
         blank=True
     )
+
+
+# For the Student ID photo Verification
+class StudentVerification(models.Model):
+    """One row per student: the ID they gave and whether an admin approved it."""
+
+    # The three states an application can be in. The first value is what is stored
+    # in the database, the second is the label people see in the admin.
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+
+    # Which account this belongs to. OneToOne = one account has at most one verification row.
+    # CASCADE = if the account is deleted, this row is deleted with it.
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
