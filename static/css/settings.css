@@ -1,0 +1,16 @@
+/* ---------- Settings page ---------- */
+
+/* The whole page is one glass box with two columns.
+   It is the same box as the Your activity page. */
+.settings {
+    display: flex;                       /* puts the left and right columns side by side */
+    box-sizing: border-box;              /* width and height include the border */
+    max-width: 1000px;                   /* never wider than this on a big screen */
+    min-height: calc(100vh - 40px);      /* nearly the full screen height; 40px = main's top and bottom padding */
+    margin: 0 auto;                      /* centres the box */
+    overflow: hidden;                    /* keeps the columns inside the rounded corners */
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-card);
+    background: var(--glass);            /* see-through colour */
+    backdrop-filter: blur(var(--blur));  /* blurs the Fuji photo behind the box */
+}
