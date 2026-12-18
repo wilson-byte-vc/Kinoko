@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Friends · Kinoko{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/friends.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="friends-container">
+
+    <h1>My Friends</h1>
+
+    <div class="friends-navigation">
+
+        <a href="{% url 'search' %}" class="friend-btn">
+            Find Friends
+        </a>
+
+        <a href="{% url 'friend_requests' %}" class="friend-btn">
+            Friend Requests
+        </a>
+
+    </div>
+
+    <section class="friends-card">
+
+        <h2>Friends ({{ friends|length }})</h2>
+
+        {% for friend in friends %}
+
+            <div class="friend-item"
+                 id="friend-{{ friend.friendship_id }}">
+
+                <div class="friend-avatar">
+                    {{ friend.user.first_name|default:"S"|slice:":1"|upper }}
+                </div>
+
+                <div class="friend-info">
+
+                    <p class="friend-name">
+                        {% if friend.user.first_name %}
+                            {{ friend.user.first_name }}
+                        {% else %}
+                            Student #{{ friend.user.pk }}
+                        {% endif %}
+                    </p>
+
+                    <p class="friend-status">
+                        Friends
+                    </p>
+
+                </div>
+
+                <form class="friend-actions"
+                      method="POST"
+                      action="{% url 'remove_friend' friend.friendship_id %}"
+                      hx-post="{% url 'remove_friend' friend.friendship_id %}"
+                      hx-target="#friend-{{ friend.friendship_id }}"
+                      hx-confirm="Are you sure you want to remove this friend?">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="friend-btn friend-btn-danger">
+                        Remove Friend
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% empty %}
+
+            <p class="friends-empty">
+                You don't have any friends yet.
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+<script src="{% static 'js/htmx.min.js' %}"></script>
+{% endblock %}

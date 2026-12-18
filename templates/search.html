@@ -1,7 +1,161 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Search · Kinoko{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/friends.css' %}">
+{% endblock %}
 
 {% block content %}
-    <h1>Search</h1>
+
+<div class="friends-container">
+
+    <h1>Find Friends</h1>
+
+    <div class="friends-navigation">
+
+        <a href="{% url 'friend_requests' %}" class="friend-btn">
+            Friend Requests
+        </a>
+
+        <a href="{% url 'friends_list' %}" class="friend-btn">
+            My Friends
+        </a>
+
+    </div>
+
+    <form method="GET"
+          action="{% url 'search' %}"
+          class="friends-search"
+          hx-get="{% url 'search' %}"
+          hx-trigger="input delay:400ms, submit"
+          hx-target="#search-results"
+          hx-select="#search-results"
+          hx-swap="outerHTML"
+          hx-sync="this:replace"
+         hx-replace-url="true">
+
+        <input type="search"
+               name="q"
+               value="{{ query }}"
+               placeholder="Search by name or account ID..."
+               aria-label="Search for friends"
+               autocomplete="off">
+
+        <button type="submit" class="friend-btn friend-btn-primary">
+            Search
+        </button>
+
+</form>
+    <section class="friends-card" id="search-results">
+
+        <h2>Students</h2>
+
+        {% for student in students %}
+
+            <div class="friend-item" id="student-{{ student.pk }}">
+
+                <div class="friend-avatar">
+                    {{ student.first_name|default:"S"|slice:":1"|upper }}
+                </div>
+
+                <div class="friend-info">
+                    <p class="friend-name">
+                        {% if student.first_name %}
+                            {{ student.first_name }}
+                        {% else %}
+                            Student #{{ student.pk }}
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="friend-actions">
+
+{% if not student.friendship or student.friendship.can_resend %}
+
+    <form method="POST"
+          action="{% url 'send_friend_request' student.pk %}"
+          hx-post="{% url 'send_friend_request' student.pk %}"
+          hx-target="#student-{{ student.pk }}"
+          hx-swap="innerHTML">
+
+        {% csrf_token %}
+        <input type="hidden" name="source" value="search">
+        <button type="submit" class="friend-btn friend-btn-primary">Add Friend</button>
+    </form>
+
+{% elif student.friendship.status == "pending" %}
+
+    {% if student.friendship.direction == "outgoing" %}
+
+        <form method="POST"
+              action="{% url 'cancel_friend_request' student.friendship.request_id %}"
+              hx-post="{% url 'cancel_friend_request' student.friendship.request_id %}"
+              hx-target="#student-{{ student.pk }}">
+
+            {% csrf_token %}
+            <input type="hidden" name="source" value="search">
+            <button type="submit" class="friend-btn">Cancel Request</button>
+        </form>
+
+    {% else %}
+
+        <form method="POST"
+              action="{% url 'accept_friend_request' student.friendship.request_id %}"
+              hx-post="{% url 'accept_friend_request' student.friendship.request_id %}"
+              hx-target="#student-{{ student.pk }}">
+
+            {% csrf_token %}
+            <input type="hidden" name="source" value="search">
+            <button type="submit" class="friend-btn friend-btn-primary">Accept</button>
+        </form>
+
+        <form method="POST"
+              action="{% url 'reject_friend_request' student.friendship.request_id %}"
+              hx-post="{% url 'reject_friend_request' student.friendship.request_id %}"
+              hx-target="#student-{{ student.pk }}">
+
+            {% csrf_token %}
+            <input type="hidden" name="source" value="search">
+            <button type="submit" class="friend-btn friend-btn-danger">Reject</button>
+        </form>
+
+    {% endif %}
+
+{% elif student.friendship.status == "accepted" %}
+
+    <form method="POST"
+          action="{% url 'remove_friend' student.friendship.request_id %}"
+          hx-post="{% url 'remove_friend' student.friendship.request_id %}"
+          hx-target="#student-{{ student.pk }}"
+          hx-confirm="Are you sure you want to remove this friend?">
+
+        {% csrf_token %}
+        <input type="hidden" name="source" value="search">
+        <button type="submit" class="friend-btn friend-btn-danger">Remove Friend</button>
+    </form>
+
+{% elif student.friendship.status == "rejected" %}
+
+    <button type="button" class="friend-btn" disabled>
+        Please try again later
+    </button>
+
+{% endif %}
+                </div>
+            </div>
+
+        {% empty %}
+
+            <p class="friends-empty">
+                No students found.
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+<script src="{% static 'js/htmx.min.js' %}"></script>
 {% endblock %}

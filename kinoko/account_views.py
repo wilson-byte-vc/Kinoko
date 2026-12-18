@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect
 from django.core.validators import validate_email
 from django.core.exceptions import ValidationError
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.password_validation import get_default_password_validators
@@ -15,9 +16,12 @@ from django.utils.http import urlsafe_base64_decode
 from django.utils.encoding import force_bytes
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST
 from datetime import timedelta
-from django.db import transaction
+from django.db import transaction, IntegrityError
 from django.db.models import Q
+from django.shortcuts import get_object_or_404
+from kinoko.models import FriendRequest
 from .tokens import email_verification_token
 from .models import EmailVerification, LoginAttempt
 
@@ -369,6 +373,230 @@ def check_password_match(request):
         })
 
     return redirect("password_change")
+
+@login_required
+@require_POST
+def send_friend_request(request, user_id):
+    sender = request.user
+
+    receiver = get_object_or_404(
+        User,
+        pk=user_id,
+        is_active=True
+    )
+
+    if sender == receiver:
+        return HttpResponse(
+            "You cannot send a friend request to yourself.",
+            status=400
+        )
+
+    existing_request = FriendRequest.objects.filter(
+        Q(sender=sender, receiver=receiver) |
+        Q(sender=receiver, receiver=sender)
+    ).first()
+
+    if existing_request:
+        if existing_request.status == "rejected":
+            cooldown = timedelta(minutes=10)
+            now  = timezone.now()
+
+            if now - existing_request.updated_at < cooldown:
+                return friend_action_response(
+                    request,
+                    "Please wait before sending another request."
+                )
+            updated = FriendRequest.objects.filter(
+                pk=existing_request.pk,
+                status="rejected",
+                updated_at__lte=now - cooldown
+            ).update(
+                sender=sender,
+                receiver=receiver,
+                status="pending",
+                created_at=now,
+                updated_at=now
+            )
+
+            if not updated:
+                return friend_action_response(
+                    request,
+                    "This request has already been updated."
+                )
+
+            return friend_action_response(
+                request,
+                "Friend request sent again successfully."
+            )
+
+        return HttpResponse(
+            "A friend request already exists.",
+            status=409
+        )
+
+    try:
+        FriendRequest.objects.create(
+            sender=sender,
+            receiver=receiver
+        )
+    except IntegrityError:
+        return HttpResponse(
+            "Unable to create friend request.",
+            status=409
+        )
+
+    return friend_action_response(
+        request, "Friend request sent successfully."
+    )
+
+@login_required
+@require_POST
+def accept_friend_request(request, request_id):
+    friend_request = get_object_or_404(
+        FriendRequest,
+        pk=request_id,
+        receiver=request.user,
+        status="pending"
+    )
+
+    updated = FriendRequest.objects.filter(
+        pk=friend_request.pk,
+        receiver=request.user,
+        status="pending"
+    ).update(
+        status="accepted",
+        updated_at=timezone.now()
+    )
+
+    if not updated:
+        return HttpResponse(
+            "This request is no longer pending.",
+            status=409
+        )
+
+    return friend_action_response(
+        request, "Friend request accepted successfully."
+    )
+
+@login_required
+@require_POST
+def reject_friend_request(request, request_id):
+    friend_request = get_object_or_404(
+        FriendRequest,
+        pk=request_id,
+        receiver=request.user,
+        status="pending"
+    )
+
+    updated = FriendRequest.objects.filter(
+        pk=friend_request.pk,
+        receiver=request.user,
+        status="pending"
+    ).update(
+        status="rejected",
+        updated_at=timezone.now()
+    )
+
+    if not updated:
+        return HttpResponse(
+            "This request is no longer pending.",
+            status=409
+        )
+
+    return friend_action_response(
+        request, "Friend request rejected successfully."
+    )
+
+@login_required
+@require_POST
+def cancel_friend_request(request, request_id):
+    deleted,_ = FriendRequest.objects.filter(
+        pk=request_id,
+        sender=request.user,
+        status="pending"
+    ).delete()
+
+    if not deleted:
+        return HttpResponse(
+            "No pending friend request found.",
+            status=404
+        )
+
+    return friend_action_response(
+        request, "Friend request cancelled successfully."
+    )
+
+@login_required
+@require_POST
+def remove_friend(request, request_id):
+    deleted, _ = FriendRequest.objects.filter(
+        Q(sender=request.user) |
+        Q(receiver=request.user),
+        pk=request_id,
+        status="accepted"
+    ).delete()
+
+    if not deleted:
+        return friend_action_response(
+            request,
+            "This request is no longer pending."
+        )
+    
+    return friend_action_response(
+        request, "Friend request removed successfully."
+    )
+
+@never_cache
+@login_required
+def friend_request(request):
+    incoming_request = FriendRequest.objects.filter(
+        receiver=request.user,
+        status="pending"
+    ).select_related("sender").order_by("-created_at")
+
+    outgoing_requests = FriendRequest.objects.filter(
+        sender=request.user,
+        status="pending"
+    ).select_related("receiver").order_by("-created_at")
+
+    return(render(request, "friend_request.html",{
+        "incoming_requests": incoming_request,
+        "outgoing_requests": outgoing_requests
+    }))
+
+@never_cache
+@login_required
+def friends_list(request):
+    friendships = FriendRequest.objects.filter(
+        Q(sender=request.user) |
+        Q(receiver=request.user),
+        status="accepted"
+    ).select_related("sender", "receiver")
+
+    friends = []
+
+    for friendship in friendships:
+        if friendship.sender == request.user:
+            friend = friendship.receiver
+        else:
+            friend = friendship.sender
+
+        friends.append({
+            "user": friend,
+            "friendship_id": friendship.pk
+        })
+
+    return render(request, "friends_list.html", {
+        "friends": friends
+    })
+
+def friend_action_response(request, message):
+    if request.POST.get("source") == "search":
+        response = HttpResponse()
+        response["HX-Refresh"] = "true"
+        return response
+
+    return HttpResponse(message)
 
 class CustomPasswordResetConfirmView(PasswordResetConfirmView):
     def get_context_data(self, **kwargs):

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Friend Requests · Kinoko{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/friends.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="friends-container">
+
+    <h1>Friend Requests</h1>
+
+    <div class="friends-navigation">
+        <a href="{% url 'search' %}" class="friend-btn">
+            Find Friends
+        </a>
+
+        <a href="{% url 'friends_list' %}" class="friend-btn">
+            My Friends
+        </a>
+    </div>
+
+    <!-- Incoming requests -->
+    <section class="friends-card">
+
+        <h2>Incoming Requests</h2>
+
+        {% for friend_request in incoming_requests %}
+
+            <div class="friend-item"
+                 id="request-{{ friend_request.pk }}">
+
+                <div class="friend-avatar">
+                    {{ friend_request.sender.first_name|default:"S"|slice:":1"|upper }}
+                </div>
+
+                <div class="friend-info">
+
+                    <p class="friend-name">
+                        {% if friend_request.sender.first_name %}
+                            {{ friend_request.sender.first_name }}
+                        {% else %}
+                            Student #{{ friend_request.sender.pk }}
+                        {% endif %}
+                    </p>
+
+                    <p class="friend-status">
+                        Sent you a friend request
+                    </p>
+
+                </div>
+
+                <form class="friend-actions" method="POST">
+                    {% csrf_token %}
+
+                    <button type="button"
+                            class="friend-btn friend-btn-primary"
+                            hx-post="{% url 'accept_friend_request' friend_request.pk %}"
+                            hx-target="#request-{{ friend_request.pk }}"
+                            hx-swap="innerHTML">
+                        Accept
+                    </button>
+
+                    <button type="button"
+                            class="friend-btn friend-btn-danger"
+                            hx-post="{% url 'reject_friend_request' friend_request.pk %}"
+                            hx-target="#request-{{ friend_request.pk }}"
+                            hx-swap="innerHTML">
+                        Reject
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% empty %}
+
+            <p class="friends-empty">
+                No incoming friend requests.
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+    <!-- Outgoing requests -->
+    <section class="friends-card">
+
+        <h2>Outgoing Requests</h2>
+
+        {% for friend_request in outgoing_requests %}
+
+            <div class="friend-item"
+                 id="request-{{ friend_request.pk }}">
+
+                <div class="friend-avatar">
+                    {{ friend_request.receiver.first_name|default:"S"|slice:":1"|upper }}
+                </div>
+
+                <div class="friend-info">
+
+                    <p class="friend-name">
+                        {% if friend_request.receiver.first_name %}
+                            {{ friend_request.receiver.first_name }}
+                        {% else %}
+                            Student #{{ friend_request.receiver.pk }}
+                        {% endif %}
+                    </p>
+
+                    <p class="friend-status">Pending</p>
+
+                </div>
+
+                <form class="friend-actions" method="POST">
+                    {% csrf_token %}
+
+                    <button type="button"
+                            class="friend-btn"
+                            hx-post="{% url 'cancel_friend_request' friend_request.pk %}"
+                            hx-target="#request-{{ friend_request.pk }}"
+                            hx-swap="innerHTML">
+                        Cancel
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% empty %}
+
+            <p class="friends-empty">
+                No outgoing friend requests.
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+<script src="{% static 'js/htmx.min.js' %}"></script>
+
+{% endblock %}
