@@ -1,6 +1,12 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}More · Kinoko{% endblock %}
+{% block title %}Settings · Kinoko{% endblock %}
+
+{# Loads settings.css on this page only (you create that file in step 3) #}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/settings.css' %}">
+{% endblock %}
 
 {% block content %}
     <h1>More</h1>
