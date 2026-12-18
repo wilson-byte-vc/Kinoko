@@ -35,3 +35,11 @@
     padding-bottom: 16px;
     border-right: 1px solid var(--glass-border);   /* the line between the two columns */
 }
+
+/* The "Settings" heading at the top of the left column */
+.settings__title {
+    margin: 0;
+    padding: 20px 18px;
+    border-bottom: 1px solid var(--glass-border);
+    font-size: 1.15rem;
+}
