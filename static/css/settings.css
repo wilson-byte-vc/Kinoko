@@ -14,3 +14,32 @@
     background: var(--glass);            /* see-through colour */
     backdrop-filter: blur(var(--blur));  /* blurs the Fuji photo behind the box */
 }
+
+/* Every icon on this page: same size, drawn as an outline in the text colour */
+.settings svg {
+    flex-shrink: 0;                      /* the icon never gets squashed by a long label */
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;                /* takes the colour of the text next to it */
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- Left column ---------- */
+.settings__side {
+    flex-shrink: 0;                      /* stays 260px wide, the right column takes the rest */
+    box-sizing: border-box;
+    width: 260px;
+    padding-bottom: 16px;
+    border-right: 1px solid var(--glass-border);   /* the line between the two columns */
+}
+
+/* The "Settings" heading at the top of the left column */
+.settings__title {
+    margin: 0;
+    padding: 20px 18px;
+    border-bottom: 1px solid var(--glass-border);
+    font-size: 1.15rem;
+}
