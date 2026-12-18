@@ -88,10 +88,21 @@ def create(request):
     return render(request, 'create.html')
 
 
-@never_cache
-@login_required(login_url="landing")
+@never_cache                                  # the browser must not reuse an old copy of this page
+@login_required(login_url="landing")          # logged-out visitors are sent to the landing page
 def settings(request):
-    return render(request, 'settings.html')
+    # Which section is open?
+    #   /settings/                    -> "account"
+    #   /settings/?section=appearance -> "appearance"
+    # request.GET holds whatever comes after the "?" in the address.
+    # .get("section") gives None when it is missing, so a plain /settings/ falls to "account".
+    # Anything other than "appearance" (a typo, junk typed into the address) also falls to
+    # "account", so the template only ever receives one of the two known values.
+    section = "appearance" if request.GET.get("section") == "appearance" else "account"
+
+    # The dictionary is the "context": its keys become variable names in the template,
+    # so settings.html will be able to write {% if section == "appearance" %}.
+    return render(request, "settings.html", {"section": section})
 
 
 @never_cache
