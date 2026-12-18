@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Saved · Kinoko{% endblock %}
+
+{% block extra_css %}
+    {# the Saved page uses the same box and grid as Your activity #}
+    <link rel="stylesheet" href="{% static 'css/activity.css' %}">
+{% endblock %}
