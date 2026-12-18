@@ -70,3 +70,10 @@
     text-decoration: none;               /* links: no underline */
     cursor: pointer;
 }
+
+/* Lit up when the mouse is over it, and for the section that is open
+   (the template puts aria-current="page" on that row) */
+.settings__item:hover,
+.settings__item[aria-current="page"] {
+    background: var(--glass-hover);
+}
