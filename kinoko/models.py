@@ -58,3 +58,18 @@ class StudentVerification(models.Model):
 
     # Filled in when an admin approves or rejects. null=True lets them be empty until then.
     reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    # Which admin made the decision. SET_NULL = if that admin account is deleted,
+    # keep this row and just clear the field. related_name is needed because this table
+    # points at the user table twice, and each link needs its own name.
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="reviewed_verifications",
+    )
+
+    # How one row is shown as text (for example in the admin list): "1231234567 (Pending)"
+    def __str__(self):
+        return f"{self.student_id} ({self.get_status_display()})"
