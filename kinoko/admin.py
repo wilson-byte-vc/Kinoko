@@ -43,3 +43,14 @@ class StudentVerificationAdmin(admin.ModelAdmin):
             '<a href="{0}" target="_blank"><img src="{0}" style="max-width: 320px;"></a>',
             obj.id_photo.url,
         )
+
+    # Runs when the admin picks "Approve selected students" in the Action drop-down.
+    # queryset = the rows that were ticked. .update() changes them all in one go.
+    @admin.action(description="Approve selected students")
+    def approve_selected(self, request, queryset):
+        count = queryset.update(
+            status=StudentVerification.Status.APPROVED,
+            reviewed_at=timezone.now(),      # when
+            reviewed_by=request.user,        # who: the admin who is logged in
+        )
+        self.message_user(request, f"{count} student(s) approved.")
