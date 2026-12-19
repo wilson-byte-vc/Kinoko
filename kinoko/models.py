@@ -41,3 +41,14 @@ class StudentVerification(models.Model):
 
     # The ID number typed at sign-up. unique=True stops two accounts using the same ID.
     student_id = models.CharField(max_length=10, unique=True)
+
+    # The photo of the card. upload_to is the folder inside media/ it is saved to.
+    # (ImageField needs the Pillow library, which is already in your requirements.txt.)
+    id_photo = models.ImageField(upload_to="id_cards/")
+
+    # Starts as "pending" until an admin changes it.
+    status = models.CharField(
+        max_length=10,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
