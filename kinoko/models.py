@@ -24,7 +24,6 @@ class LoginAttempt(models.Model):
         blank=True
     )
 
-<<<<<<< HEAD
 
 # For the Student ID photo Verification
 class StudentVerification(models.Model):
@@ -75,7 +74,7 @@ class StudentVerification(models.Model):
     # How one row is shown as text (for example in the admin list): "1231234567 (Pending)"
     def __str__(self):
         return f"{self.student_id} ({self.get_status_display()})"
-=======
+
 class FriendRequest(models.Model):
     STATUS_CHOICES = [
         ("pending", "Pending"),
@@ -123,4 +122,4 @@ name="prevent_self_friend_request"
 
     def __str__(self):
         return f"{self.sender} -> {self.receiver} ({self.status})"
->>>>>>> origin/main
+
