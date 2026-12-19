@@ -1,3 +1,84 @@
 from django.contrib import admin
+from django.utils import timezone
+from django.utils.html import format_html
+
+from .models import StudentVerification
 
 # Register your models here.
+
+# @admin.register puts this model on the /admin/ site, using the settings in the class below
+@admin.register(StudentVerification)
+class StudentVerificationAdmin(admin.ModelAdmin):
+    # The columns of the list page
+    list_display = ("student_id", "user", "status", "submitted_at", "reviewed_by")
+
+    # A filter box on the right: All / Pending / Approved / Rejected
+    list_filter = ("status",)
+
+    # The search box looks in the student ID and in the account's email (the username is the email)
+    search_fields = ("student_id", "user__username")
+
+    # Oldest application first, so nobody waits at the bottom of the list
+    ordering = ("submitted_at",)
+
+    # The two choices in the "Action" drop-down above the list (the methods below)
+    actions = ["approve_selected", "reject_selected"]
+
+    # Shown on the page of one application, but the admin cannot type in them
+    readonly_fields = ("photo_preview", "submitted_at", "reviewed_at", "reviewed_by")
+
+    # The order of the boxes on the page of one application
+    fields = (
+        "user", "student_id", "id_photo", "photo_preview",
+        "status", "submitted_at", "reviewed_at", "reviewed_by",
+    )
+
+
+    # displays a clickable thumbnail of the student's uploaded ID photo inside the Django admin page,
+    # allowing an admin to view the image directly instead of just seeing a plain file link,
+    # and click it to open the full-size image in a new tab (or showing "No photo" if nothing was uploaded).
+    # Shows the ID photo as a picture; clicking it opens the full size in a new tab
+    @admin.display(description="ID photo (click to enlarge)")
+    def photo_preview(self, obj):
+        if not obj.id_photo:
+            return "No photo"
+        # format_html is the safe way to put a value inside HTML
+        return format_html(
+            '<a href="{0}" target="_blank"><img src="{0}" style="max-width: 320px;"></a>',
+            obj.id_photo.url,
+        )
+
+    # a bulk admin action that approves all checked student verification requests in a single database query, automatically recording
+    # the approval timestamp and the admin user who reviewed them, then displaying a confirmation banner with the total count.
+    # Runs when the admin picks "Approve selected students" in the Action drop-down.
+    # queryset = the rows that were ticked. .update() changes them all in one go.
+    @admin.action(description="Approve selected students")
+    def approve_selected(self, request, queryset):
+        count = queryset.update(
+            status=StudentVerification.Status.APPROVED,
+            reviewed_at=timezone.now(),      # when
+            reviewed_by=request.user,        # who: the admin who is logged in
+        )
+        self.message_user(request, f"{count} student(s) approved.")
+
+    #  the companion bulk admin action that rejects all checked student verification requests in one database query,
+    #  logging the rejection timestamp and the reviewing admin, then showing a confirmation banner.
+    @admin.action(description="Reject selected students")
+    def reject_selected(self, request, queryset):
+        count = queryset.update(
+            status=StudentVerification.Status.REJECTED,
+            reviewed_at=timezone.now(),
+            reviewed_by=request.user,
+        )
+        self.message_user(request, f"{count} student(s) rejected.")
+
+
+    # automatically records the reviewing admin and current timestamp 
+    # whenever an admin manually changes the status field on an individual student's detail page and clicks Save.
+    # Runs every time an admin saves the page of one application.
+    # If they changed the status there, record who did it and when.
+    def save_model(self, request, obj, form, change):
+        if "status" in form.changed_data:
+            obj.reviewed_by = request.user
+            obj.reviewed_at = timezone.now()
+        super().save_model(request, obj, form, change)
