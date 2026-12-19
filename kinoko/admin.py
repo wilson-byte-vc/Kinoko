@@ -71,3 +71,14 @@ class StudentVerificationAdmin(admin.ModelAdmin):
             reviewed_by=request.user,
         )
         self.message_user(request, f"{count} student(s) rejected.")
+
+
+    # automatically records the reviewing admin and current timestamp 
+    # whenever an admin manually changes the status field on an individual student's detail page and clicks Save.
+    # Runs every time an admin saves the page of one application.
+    # If they changed the status there, record who did it and when.
+    def save_model(self, request, obj, form, change):
+        if "status" in form.changed_data:
+            obj.reviewed_by = request.user
+            obj.reviewed_at = timezone.now()
+        super().save_model(request, obj, form, change)
