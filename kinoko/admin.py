@@ -33,6 +33,10 @@ class StudentVerificationAdmin(admin.ModelAdmin):
         "status", "submitted_at", "reviewed_at", "reviewed_by",
     )
 
+
+    # displays a clickable thumbnail of the student's uploaded ID photo inside the Django admin page,
+    # allowing an admin to view the image directly instead of just seeing a plain file link,
+    # and click it to open the full-size image in a new tab (or showing "No photo" if nothing was uploaded).
     # Shows the ID photo as a picture; clicking it opens the full size in a new tab
     @admin.display(description="ID photo (click to enlarge)")
     def photo_preview(self, obj):
@@ -44,6 +48,8 @@ class StudentVerificationAdmin(admin.ModelAdmin):
             obj.id_photo.url,
         )
 
+    # a bulk admin action that approves all checked student verification requests in a single database query, automatically recording
+    # the approval timestamp and the admin user who reviewed them, then displaying a confirmation banner with the total count.
     # Runs when the admin picks "Approve selected students" in the Action drop-down.
     # queryset = the rows that were ticked. .update() changes them all in one go.
     @admin.action(description="Approve selected students")
@@ -54,3 +60,14 @@ class StudentVerificationAdmin(admin.ModelAdmin):
             reviewed_by=request.user,        # who: the admin who is logged in
         )
         self.message_user(request, f"{count} student(s) approved.")
+
+    #  the companion bulk admin action that rejects all checked student verification requests in one database query,
+    #  logging the rejection timestamp and the reviewing admin, then showing a confirmation banner.
+    @admin.action(description="Reject selected students")
+    def reject_selected(self, request, queryset):
+        count = queryset.update(
+            status=StudentVerification.Status.REJECTED,
+            reviewed_at=timezone.now(),
+            reviewed_by=request.user,
+        )
+        self.message_user(request, f"{count} student(s) rejected.")
