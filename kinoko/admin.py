@@ -1,3 +1,45 @@
 from django.contrib import admin
+from django.utils import timezone
+from django.utils.html import format_html
+
+from .models import StudentVerification
 
 # Register your models here.
+
+# @admin.register puts this model on the /admin/ site, using the settings in the class below
+@admin.register(StudentVerification)
+class StudentVerificationAdmin(admin.ModelAdmin):
+    # The columns of the list page
+    list_display = ("student_id", "user", "status", "submitted_at", "reviewed_by")
+
+    # A filter box on the right: All / Pending / Approved / Rejected
+    list_filter = ("status",)
+
+    # The search box looks in the student ID and in the account's email (the username is the email)
+    search_fields = ("student_id", "user__username")
+
+    # Oldest application first, so nobody waits at the bottom of the list
+    ordering = ("submitted_at",)
+
+    # The two choices in the "Action" drop-down above the list (the methods below)
+    actions = ["approve_selected", "reject_selected"]
+
+    # Shown on the page of one application, but the admin cannot type in them
+    readonly_fields = ("photo_preview", "submitted_at", "reviewed_at", "reviewed_by")
+
+    # The order of the boxes on the page of one application
+    fields = (
+        "user", "student_id", "id_photo", "photo_preview",
+        "status", "submitted_at", "reviewed_at", "reviewed_by",
+    )
+
+    # Shows the ID photo as a picture; clicking it opens the full size in a new tab
+    @admin.display(description="ID photo (click to enlarge)")
+    def photo_preview(self, obj):
+        if not obj.id_photo:
+            return "No photo"
+        # format_html is the safe way to put a value inside HTML
+        return format_html(
+            '<a href="{0}" target="_blank"><img src="{0}" style="max-width: 320px;"></a>',
+            obj.id_photo.url,
+        )
