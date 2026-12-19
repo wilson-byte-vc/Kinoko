@@ -52,3 +52,9 @@ class StudentVerification(models.Model):
         choices=Status.choices,
         default=Status.PENDING,
     )
+
+    # auto_now_add fills in the time by itself the moment the row is first created.
+    submitted_at = models.DateTimeField(auto_now_add=True)
+
+    # Filled in when an admin approves or rejects. null=True lets them be empty until then.
+    reviewed_at = models.DateTimeField(null=True, blank=True)
