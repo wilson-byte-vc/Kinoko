@@ -93,4 +93,47 @@ urlpatterns = [
             )
         ),
         name='password_change_done'),
+
+    path(
+        "friend-request/send/<int:user_id>",
+        account_views.send_friend_request,
+        name="send_friend_request"
+    ),
+
+    path(
+        "friend-request/accept/<int:request_id>/",
+        account_views.accept_friend_request,
+        name="accept_friend_request"
+    ),
+
+    path(
+        "friend-request/reject/<int:request_id>/",
+        account_views.reject_friend_request,
+        name="reject_friend_request"
+    ),
+
+    path(
+        "friend-request/cancel/<int:request_id>/",
+        account_views.cancel_friend_request,
+        name="cancel_friend_request"
+    ),
+
+    path(
+        "friend-request/remove/<int:request_id>/",
+        account_views.remove_friend,
+        name="remove_friend"
+    ),
+
+    path(
+        "friend-requests/",
+        account_views.friend_request,
+        name="friend_requests"
+    ),
+
+    path(
+        "friends/",
+        account_views.friends_list,
+        name="friends_list"
+    )
+
 ]

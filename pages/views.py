@@ -1,6 +1,11 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
+from kinoko.models import FriendRequest
+from django.db.models import Q
 from django.views.decorators.cache import never_cache
+from django.utils import timezone
+from datetime import timedelta
 from django.http import Http404
 from datetime import date
 from .forms import ProfileForm
@@ -73,7 +78,61 @@ def messages(request):
 @never_cache
 @login_required(login_url="landing")
 def search(request):
-    return render(request, 'search.html')
+    students = User.objects.filter(
+        is_active=True,
+        is_staff=False
+    ).exclude(pk=request.user.pk)
+
+    # Search by name or account ID
+    query = request.GET.get("q", "").strip()
+
+    if query:
+        search_filter = (
+            Q(first_name__icontains=query) |
+            Q(last_name__icontains=query)
+        )
+
+        if query.isdecimal() and len(query) <= 18:
+            search_filter |= Q(pk=int(query))
+
+        students = students.filter(search_filter)
+
+    # Retrieve friendship relationships
+    relationships = FriendRequest.objects.filter(
+        Q(sender=request.user) |
+        Q(receiver=request.user)
+    )
+
+    friendship_status = {}
+
+    now = timezone.now()
+    cooldown = timedelta(seconds=60)
+
+    for relationship in relationships:
+        if relationship.sender_id == request.user.pk:
+            other_id = relationship.receiver_id
+            direction = "outgoing"
+        else:
+            other_id = relationship.sender_id
+            direction = "incoming"
+
+        friendship_status[other_id] = {
+            "status": relationship.status,
+            "direction": direction,
+            "request_id": relationship.pk,
+            "can_resend": (
+                relationship.status == "rejected"
+                and now - relationship.updated_at >= cooldown
+            )
+        }
+
+    for student in students:
+        student.friendship = friendship_status.get(student.pk)
+
+    return render(request, "search.html", {
+        "students": students,
+        "query": query
+    })
 
 
 @never_cache
