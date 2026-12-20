@@ -6,6 +6,9 @@ from .models import StudentVerification
 
 # Register your models here.
 
+
+# This code customizes how the StudentVerification model appears and behaves inside Django's built-in admin panel (/admin/).
+# It gives staff members a dashboard to view, search, filter, and approve or reject student verification requests.
 # @admin.register puts this model on the /admin/ site, using the settings in the class below
 @admin.register(StudentVerification)
 class StudentVerificationAdmin(admin.ModelAdmin):
