@@ -204,3 +204,9 @@ STATICFILES_DIRS = [
 
 PASSWORD_RESET_TIMEOUT = 1800
 LOGIN_URL = "landing"
+
+# Where uploaded files (the student ID photos) are saved on disk: a "media" folder next to manage.py
+MEDIA_ROOT = BASE_DIR / "media"
+
+# The web address those files are served from, e.g. /media/id_cards/card.png
+MEDIA_URL = "/media/"
