@@ -1,8 +1,6 @@
 from django import forms
 from django.utils import timezone
 
-from django import forms
-from .models import StudentVerification
 
 # The list of boxes on the profile form. Django builds the HTML from this.
 class ProfileForm(forms.Form):
@@ -20,10 +18,3 @@ class ProfileForm(forms.Form):
             raise forms.ValidationError("Date of birth can't be in the future.")
         return dob
 # hihi
-
-# A ModelForm builds a form from a model and checks the input for us.
-# Here it checks the two things a student gives us: the ID number and the card photo.
-class StudentIDForm(forms.ModelForm):
-    class Meta:
-        model = StudentVerification
-        fields = ["student_id", "id_photo"]       # only these two boxes; the rest is filled in by us
