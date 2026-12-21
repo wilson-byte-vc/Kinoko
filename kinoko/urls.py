@@ -20,6 +20,8 @@ from django.views.decorators.cache import never_cache
 from pages import views
 from kinoko import account_views
 from django.urls import path
+from django.conf import settings                    # lets us read DEBUG and the media settings
+from django.conf.urls.static import static          # a helper that serves uploaded files
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -137,3 +139,7 @@ urlpatterns = [
     )
 
 ]
+
+# While DEBUG is on (on your own computer), the dev server hands out the uploaded photos.
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
