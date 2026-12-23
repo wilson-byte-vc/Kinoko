@@ -176,8 +176,7 @@
             <p class="popup-card__text">Something not working? Tell us what went wrong and we will look into it.</p>
             <div class="popup-card__buttons">
                 <button class="popup-card__button" type="button" popovertarget="report-card" popovertargetaction="hide">Cancel</button>
-                {% comment %} TODO(backend): send this to the report page once it is built {% endcomment %}
-                <a class="popup-card__button popup-card__button--main" href="#">Continue to report</a>
+                <a class="popup-card__button popup-card__button--main" href="{% url 'report' %}">Continue to report</a>
             </div>
         </div>
         
