@@ -135,3 +135,34 @@ class ProblemReport(models.Model):
     class Status(models.TextChoices):
         OPEN = "open", "Open"
         RESOLVED = "resolved", "Resolved"
+
+
+
+    # Who sent it. SET_NULL keeps the report even if that account is deleted later.
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="problem_reports",
+    )
+    category = models.CharField(max_length=10, choices=Category.choices)
+    # max_length on a TextField is only checked by forms (it limits the text box), not by the database
+    message = models.TextField(max_length=1000)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.OPEN)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+
+   # Filled in when an admin marks the report resolved
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    resolved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="resolved_problem_reports",
+    )
+
+    def __str__(self):
+        return f"{self.get_category_display()} ({self.get_status_display()})"
