@@ -110,3 +110,7 @@ class ProblemReportAdmin(admin.ModelAdmin):
 
     # What the student wrote cannot be edited by the admin; only the status can change
     readonly_fields = ("user", "category", "message", "created_at", "resolved_at", "resolved_by")
+
+    # Admins only review reports. They don't create them, so hide the Add button.
+    def has_add_permission(self, request):
+        return False
