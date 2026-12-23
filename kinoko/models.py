@@ -123,3 +123,15 @@ name="prevent_self_friend_request"
     def __str__(self):
         return f"{self.sender} -> {self.receiver} ({self.status})"
 
+# One problem a student sends from More > Report a problem
+class ProblemReport(models.Model):
+    # The choices in the drop-down: (value saved in the database, text the student sees)
+    class Category(models.TextChoices):
+        BUG = "bug", "Something is broken"
+        ACCOUNT = "account", "Account or login"
+        SAFETY = "safety", "Safety or another student"
+        OTHER = "other", "Other"
+
+    class Status(models.TextChoices):
+        OPEN = "open", "Open"
+        RESOLVED = "resolved", "Resolved"
