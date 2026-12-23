@@ -4,6 +4,12 @@ from django.utils.html import format_html
 
 from .models import StudentVerification
 
+# The big title in the bar at the top of every admin page, including the login page
+admin.site.site_header = "Kinoko Admin"
+# The words shown after the page name in the browser tab
+admin.site.site_title = "Kinoko Admin"
+# The heading on the admin home page, after logging in
+admin.site.index_title = "Manage Kinoko"
 # Register your models here.
 
 
