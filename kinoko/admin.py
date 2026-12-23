@@ -129,3 +129,15 @@ class ProblemReportAdmin(admin.ModelAdmin):
             resolved_by=request.user,
         )
         self.message_user(request, f"{count} report(s) marked as resolved.")
+
+    # Runs when an admin saves one report. Keeps "resolved by / at" in step with the status.
+    def save_model(self, request, obj, form, change):
+        if "status" in form.changed_data:
+            if obj.status == ProblemReport.Status.RESOLVED:
+                obj.resolved_at = timezone.now()
+                obj.resolved_by = request.user
+            else:
+                # Re-opened: clear the "resolved" details
+                obj.resolved_at = None
+                obj.resolved_by = None
+        super().save_model(request, obj, form, change)
