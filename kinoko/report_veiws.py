@@ -5,3 +5,24 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 
 from .models import ProblemReport
+
+
+# A ModelForm builds the form from the ProblemReport model.
+# The student only fills in two things: the category and the message.
+class ProblemReportForm(forms.ModelForm):
+    class Meta:
+        model = ProblemReport
+        fields = ["category", "message"]
+        labels = {
+            "category": "What is it about?",
+            "message": "What went wrong?",
+        }
+        widgets = {
+            "message": forms.Textarea(attrs={
+                "rows": 6,
+                "placeholder": "Tell us what you did and what happened.",
+            }),
+        }
+
+    # Replace Django's default "---------" first option with friendlier words.
+    # The empty value "" means "nothing chosen yet", so the form still asks the student to choose.
