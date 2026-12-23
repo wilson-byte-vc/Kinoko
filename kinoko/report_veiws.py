@@ -29,3 +29,12 @@ class ProblemReportForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["category"].choices = [("", "Choose one")] + list(ProblemReport.Category.choices)
+
+   # Django runs clean_<fieldname>() after its own checks on that field.
+    # Raising ValidationError means "reject this and show this message".
+    def clean_message(self):
+        message = self.cleaned_data["message"].strip()
+        if len(message) < 50:
+            raise forms.ValidationError("Please give us a little more detail (at least 50 characters).")
+        return message
+
