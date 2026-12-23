@@ -26,3 +26,6 @@ class ProblemReportForm(forms.ModelForm):
 
     # Replace Django's default "---------" first option with friendlier words.
     # The empty value "" means "nothing chosen yet", so the form still asks the student to choose.
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["category"].choices = [("", "Choose one")] + list(ProblemReport.Category.choices)
