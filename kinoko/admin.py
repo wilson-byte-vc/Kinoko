@@ -114,3 +114,8 @@ class ProblemReportAdmin(admin.ModelAdmin):
     # Admins only review reports. They don't create them, so hide the Add button.
     def has_add_permission(self, request):
         return False
+
+    # A list column: only the first 60 characters of the message, so the table stays tidy
+    @admin.display(description="Message")
+    def short_message(self, obj):
+        return obj.message[:60]
