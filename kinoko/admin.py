@@ -119,3 +119,13 @@ class ProblemReportAdmin(admin.ModelAdmin):
     @admin.display(description="Message")
     def short_message(self, obj):
         return obj.message[:60]
+
+    # Runs when the admin picks "Mark selected reports as resolved" in the Action drop-down
+    @admin.action(description="Mark selected reports as resolved")
+    def mark_resolved(self, request, queryset):
+        count = queryset.update(
+            status=ProblemReport.Status.RESOLVED,
+            resolved_at=timezone.now(),
+            resolved_by=request.user,
+        )
+        self.message_user(request, f"{count} report(s) marked as resolved.")
