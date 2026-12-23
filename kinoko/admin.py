@@ -4,8 +4,17 @@ from django.utils.html import format_html
 
 from .models import StudentVerification
 
+# The big title in the bar at the top of every admin page, including the login page
+admin.site.site_header = "Kinoko Admin"
+# The words shown after the page name in the browser tab
+admin.site.site_title = "Kinoko Admin"
+# The heading on the admin home page, after logging in
+admin.site.index_title = "Manage Kinoko"
 # Register your models here.
 
+
+# This code customizes how the StudentVerification model appears and behaves inside Django's built-in admin panel (/admin/).
+# It gives staff members a dashboard to view, search, filter, and approve or reject student verification requests.
 # @admin.register puts this model on the /admin/ site, using the settings in the class below
 @admin.register(StudentVerification)
 class StudentVerificationAdmin(admin.ModelAdmin):
