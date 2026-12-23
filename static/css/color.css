@@ -26,4 +26,16 @@
 
     /* Story ring after the story has been seen */
     --ring-seen: rgba(255, 255, 255, 0.4);
+
+    --scenery-tint: linear-gradient(rgba(10, 25, 55, 0.35), rgba(10, 25, 55, 0.55));
+}
+
+/* Dark mode: same scenery, darker like night. Only the variables change. */
+[data-theme="dark"] {
+    --scenery-tint: linear-gradient(rgba(4, 6, 20, 0.68), rgba(4, 6, 20, 0.88));
+    --text-soft: rgba(255, 255, 255, 0.70);
+    --glass: rgba(12, 16, 40, 0.50);
+    --glass-hover: rgba(40, 48, 90, 0.60);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --ring-seen: rgba(255, 255, 255, 0.25);
 }

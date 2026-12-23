@@ -2,6 +2,7 @@
 .feed {
     max-width: 470px;
     margin: 64px auto 0;
+    padding-left: 50px;
 }
 
 
@@ -48,14 +49,10 @@
     }
 }
 
-
-
 /* Checkbox ticked = slide the row left by 3 profiles (one profile = 72px wide + 18px gap) */
 .stories-toggle:checked ~ .stories-viewport .stories {
     transform: translateX(calc(-3 * (72px + 18px)));
 }
-
-
 
 /* The white arrows */
 .stories-next,
@@ -280,6 +277,8 @@
 .home-page .feed {
     flex: 0 1 470px;
     margin: 0;                      /* no big gap above the stories */
+    position: relative;
+    left: 50px;                     /* nudges the stories and post towards the box */
 }
 
 .panel {
@@ -288,7 +287,8 @@
     top: 20px;
     box-sizing: border-box;
     width: 300px;
-    height: 50vh;                   /* half the screen height */
+    height: 60vh;                   /* was 50vh */
+    min-height: 470px;              /* room for all five communities */
     display: flex;
     flex-direction: column;
     padding: 12px;
@@ -353,14 +353,40 @@
     text-overflow: ellipsis;
 }
 
-.panel__count {
-    align-self: flex-start;
-    margin-top: 2px;
-    padding: 0 8px;
-    border-radius: 10px;
+/* Latest message: one grey line, cut off with "..." if it is long */
+.panel__preview {
+    font-size: 0.85rem;
+    color: var(--text-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Holds the icon, so the bubble can sit on its corner */
+.panel__icon {
+    position: relative;
+    flex: none;
+}
+
+.panel__avatar--square {
+    border-radius: 14px;            /* rounded square instead of a circle */
+}
+
+.panel__bubble {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-width: 18px;                /* grows wider for two digits */
+    height: 18px;
+    padding: 0 4px;
+    border: 2px solid #ffffff;
+    border-radius: 9px;
     background: #dc2626;
     color: #ffffff;
-    font-size: 0.85rem;
+    font-size: 0.7rem;
     font-weight: 700;
 }
 
@@ -397,13 +423,30 @@
     padding: 0;
     list-style: none;
     overflow-y: auto;               /* scrolls when there are more communities than fit */
+    scrollbar-width: none;          /* hides the scroll bar; the list still scrolls */
 }
 
+/* The bottom links drawn as two bubbles */
 .panel__foot {
-    display: flex;
-    justify-content: space-between;
-    padding: 10px 8px 0;
+    display: flex;                  /* puts the bubbles in a row, with their own space */
+    gap: 8px;
+    padding-top: 10px;
     border-top: 1px solid var(--glass-border);
+}
+
+.panel__foot a {
+    flex: auto;                     /* the two share the full width */
+    padding: 8px 10px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;           /* fully rounded ends */
+    background: var(--glass-hover);
+    text-align: center;
+    text-decoration: none;          /* removes the underline */
+    white-space: nowrap;            /* keeps the words on one line */
+}
+
+.panel__foot a:hover {
+    background: rgba(255, 255, 255, 0.35);
 }
 
 /* Placeholder colours until communities have real pictures */
@@ -411,3 +454,5 @@
 .panel__list li:nth-child(4n + 2) .panel__avatar { background: #a7f3d0; }
 .panel__list li:nth-child(4n + 3) .panel__avatar { background: #bfdbfe; }
 .panel__list li:nth-child(4n + 4) .panel__avatar { background: #fbcfe8; }
+
+

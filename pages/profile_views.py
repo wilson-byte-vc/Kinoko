@@ -11,6 +11,7 @@ from django.db import IntegrityError, transaction
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from .forms import (
@@ -34,6 +35,7 @@ def get_profile(request):
 
 # ====================== first-time setup ======================
 
+@never_cache
 @login_required(login_url="landing")
 def profile_setup(request):
     if get_profile(request):  # already set up: date of birth and gender are fixed, so no second go
@@ -76,6 +78,7 @@ def username_status(request):
 
 # ====================== the owner's own profile ======================
 
+@never_cache
 @login_required(login_url="landing")
 def profile(request):
     profile = get_profile(request)

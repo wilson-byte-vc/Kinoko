@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Report a problem · Kinoko{% endblock %}
+
+{# Loads report.css on this page only #}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/report.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="report">
+    <h1 class="report__title">Report a problem</h1>
+
+    {% if sent %}
+        {# Shown after sending (the view redirects here with ?sent=1). role="status" makes screen readers read it out. #}
+        <div class="report__done" role="status">
+            <p class="report__done-title">Thank you, we got your report.</p>
+            <p>An admin will look into it.</p>
+        </div>
+        <a class="report__button" href="{% url 'home' %}">Back to home</a>
+    {% else %}
+        <p class="report__text">Something not working? Tell us what went wrong and we will look into it.</p>
+
+        {# Posts back to this same page. The view checks it and saves it. #}
+        <form class="report__form" method="post" action="{% url 'report' %}">
+            {% csrf_token %}
+
+            <div class="report__field">
+                {# for="id_category" matches the id Django gives the drop-down, so clicking the label opens it #}
+                <label for="id_category">{{ form.category.label }}</label>
+                {{ form.category }}
+                {# Django lists any problem with this box here (empty if there is none) #}
+                {{ form.category.errors }}
+            </div>
+
+            <div class="report__field">
+                <label for="id_message">{{ form.message.label }}</label>
+                {{ form.message }}
+                {{ form.message.errors }}
+            </div>
+
+            <button class="report__button" type="submit">Send report</button>
+        </form>
+    {% endif %}
+</section>
+{% endblock %}

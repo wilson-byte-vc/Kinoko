@@ -1,0 +1,144 @@
+/* ---------- Your activity page ---------- */
+
+/* one glass box with two columns */
+.activity {
+    display: flex;
+    box-sizing: border-box;
+    max-width: 1000px;
+    min-height: calc(100vh - 40px);    /* 40px = main's top and bottom padding */
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-card);
+    background: var(--glass);
+    backdrop-filter: blur(var(--blur));
+}
+
+.activity svg {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* left column */
+.activity__side {
+    flex-shrink: 0;
+    width: 260px;
+    border-right: 1px solid var(--glass-border);
+}
+
+.activity__title {
+    margin: 0;
+    padding: 20px 18px;
+    border-bottom: 1px solid var(--glass-border);
+    font-size: 1.15rem;
+}
+
+.activity__menu {
+    display: flex;
+    gap: 16px;
+    padding: 16px 18px;
+}
+
+.activity__menu--current {
+    background: var(--glass-hover);
+}
+
+.activity__menu--soon {
+    opacity: 0.55;
+}
+
+.activity__name {
+    margin: 0 0 4px;
+    font-weight: 600;
+}
+
+.activity__hint {
+    margin: 0;
+    color: var(--text-soft);
+    font-size: 0.85rem;
+}
+
+/* right column */
+.activity__main {
+    flex: 1;
+    min-width: 0;
+    padding: 0 20px 20px;
+}
+
+.activity__tabs {
+    display: flex;
+    gap: 48px;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.activity__tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: -1px;               /* sits on top of the divider line */
+    padding: 22px 0 18px;
+    border-bottom: 2px solid transparent;
+    color: var(--text-soft);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.activity .activity__tab svg {
+    width: 16px;
+    height: 16px;
+}
+
+.activity__tab[aria-current="page"] {
+    border-bottom-color: var(--text);
+    color: var(--text);
+}
+
+.activity__sort {
+    margin: 18px 0 14px;
+    font-size: 1rem;
+}
+
+/* three square photos in a row */
+.activity__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.activity__grid img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;                 /* crops the photo to fill the square */
+}
+
+.activity__empty {
+    margin: 0;
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.activity__empty a {
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* ---------- Saved page (shares the box and grid above) ---------- */
+.activity__heading {
+    margin: 0;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--glass-border);
+    font-size: 1.15rem;
+}

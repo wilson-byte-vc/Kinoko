@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Settings · Kinoko{% endblock %}
+
+{# Loads settings.css on this page only (you create that file in step 3) #}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/settings.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="settings">
+        {# ---------- Left column: the list of settings ---------- #}
+    <div class="settings__side">
+        <h1 class="settings__title">Settings</h1>
+
+        <p class="settings__group">Your account</p>
+        {# aria-current="page" marks the open section; step 3 uses it to highlight the row #}
+        {# {% url 'settings' %} is /settings/ with no "?", so this link opens Account #}
+        <a class="settings__item" href="{% url 'settings' %}" {% if section == "account" %}aria-current="page"{% endif %}>
+            {# person icon; aria-hidden because the word next to it already says what it is #}
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
+            Account
+        </a>
+
+        <p class="settings__group">Preferences</p>
+        {# href="?section=appearance" keeps the same page and only adds the query; the view reads it #}
+        <a class="settings__item" href="?section=appearance" {% if section == "appearance" %}aria-current="page"{% endif %}>
+            {# moon icon #}
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            Appearance
+        </a>
+
+        <hr class="settings__line">
+
+        {# Not a link: it opens the "Log out of Kinoko?" card that already lives in base.html #}
+        <button class="settings__item" type="button" popovertarget="logout-card">Log out</button>
+    </div>
+
+    {# ---------- Right column: the section that is open ---------- #}
+    <div class="settings__main">
+        {% if section == "appearance" %}
+            <h2 class="settings__heading">Appearance</h2>
+
+            {# Same form as the one in the More menu, so it uses the same set_theme view #}
+            <form class="settings__row" method="post" action="{% url 'set_theme' %}">
+                {% csrf_token %}
+                {# After the page reloads, come back to this section (get_full_path keeps the "?section=...") #}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+                {# This id must differ from the one in base.html, because ids have to be unique on a page #}
+                <span id="settings-dark-label">Dark mode</span>
+                <button class="switch" type="submit"
+                        role="switch"
+                        aria-labelledby="settings-dark-label"
+                        aria-checked="{% if request.session.theme == 'dark' %}true{% else %}false{% endif %}"
+                        name="theme"
+                        value="{% if request.session.theme == 'dark' %}light{% else %}dark{% endif %}">
+                </button>
+            </form>
+        {% else %}
+            <h2 class="settings__heading">Account</h2>
+
+            <div class="settings__row">
+                <span>Password</span>
+                {# A normal link to Yuji's change-password page #}
+                <a class="settings__button" href="{% url 'password_change' %}">Change password</a>
+            </div>
+        {% endif %}
+    </div>
+
+</section>
+{% endblock %}

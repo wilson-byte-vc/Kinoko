@@ -9,6 +9,8 @@ ALLOWED_PREFIXES = (
     '/logout/',
     '/admin/',
     '/static/',
+    '/media/',          # uploaded ID photos (Wilson's admin preview)
+    '/check-session/',  # every page asks this in the background (Yuji's logout check)
 )
 
 

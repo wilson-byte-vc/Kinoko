@@ -1,0 +1,103 @@
+/* ---------- Report a problem page ---------- */
+
+/* One glass box in the middle, like the Settings and Activity boxes but narrower */
+.report {
+    box-sizing: border-box;
+    max-width: 640px;
+    margin: 0 auto;                      /* centres the box */
+    padding: 28px;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-card);
+    background: var(--glass);            /* see-through colour */
+    backdrop-filter: blur(var(--blur));  /* blurs the Fuji photo behind the box */
+}
+
+.report__title {
+    margin: 0 0 8px;
+    font-size: 1.15rem;
+}
+
+.report__text {
+    margin: 0 0 24px;
+    color: var(--text-soft);
+}
+
+/* One label with its box (and its error under it) */
+.report__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.report__field label {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+/* The drop-down and the text box: same look as the boxes on the profile page */
+.report__field select,
+.report__field textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #1b2a44;
+    font: inherit;
+}
+
+.report__field textarea {
+    resize: vertical;                    /* the student can only make it taller, not wider than the box */
+}
+
+/* Django prints errors as <ul class="errorlist">: remove the bullet and the default spacing */
+.report__field .errorlist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: #ffd0d0;
+    font-size: 0.9rem;
+}
+
+/* The pink pill button: Send report, Back to home */
+.report__button {
+    display: inline-flex;                /* lets the link and the button look the same */
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 44px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--accent-pink);
+    color: var(--accent-text);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.report__button:hover {
+    background: var(--accent-lilac);
+}
+
+/* The thank-you message after sending (green, like the notice on the profile page) */
+.report__done {
+    margin: 0 0 24px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(120, 220, 160, 0.22);
+    border: 1px solid rgba(120, 220, 160, 0.45);
+}
+
+.report__done p {
+    margin: 0;
+}
+
+/* Two classes together so this wins over the ".report__done p" rule above */
+.report__done .report__done-title {
+    margin-bottom: 4px;
+    font-weight: 600;
+}
