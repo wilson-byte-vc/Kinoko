@@ -4,6 +4,8 @@ from django.utils.html import format_html
 
 from .models import StudentVerification
 
+from .models import ProblemReport, StudentVerification
+
 # The big title in the bar at the top of every admin page, including the login page
 admin.site.site_header = "Kinoko Admin"
 # The words shown after the page name in the browser tab
@@ -91,3 +93,20 @@ class StudentVerificationAdmin(admin.ModelAdmin):
             obj.reviewed_by = request.user
             obj.reviewed_at = timezone.now()
         super().save_model(request, obj, form, change)
+
+
+
+# The admin screen for reports: /admin/ > Problem reports
+@admin.register(ProblemReport)
+class ProblemReportAdmin(admin.ModelAdmin):
+    list_display = ("category", "short_message", "user", "status", "created_at")
+    list_filter = ("status", "category")
+    search_fields = ("message", "user__username")
+
+    # Open reports first, then newest first ("-" means biggest first)
+    ordering = ("status", "-created_at")
+
+    actions = ["mark_resolved"]
+
+    # What the student wrote cannot be edited by the admin; only the status can change
+    readonly_fields = ("user", "category", "message", "created_at", "resolved_at", "resolved_by")
