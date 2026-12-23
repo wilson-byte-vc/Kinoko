@@ -1,0 +1,18 @@
+/* Admin header only: puts the MMU logo beside the title, small enough not to distract. */
+
+/* Logo and title in one row, vertically centred */
+.kinoko-admin__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* White pill behind the logo: the logo has black text, which would disappear on the blue bar
+   (and in Django's dark theme). Fixed white on purpose, not a theme colour. */
+.kinoko-admin__logo {
+    height: 26px;
+    width: auto;
+    padding: 3px 8px;
+    background: #fff;
+    border-radius: 6px;
+}

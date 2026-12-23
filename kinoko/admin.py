@@ -4,6 +4,8 @@ from django.utils.html import format_html
 
 from .models import StudentVerification
 
+from .models import ProblemReport, StudentVerification
+
 # The big title in the bar at the top of every admin page, including the login page
 admin.site.site_header = "Kinoko Admin"
 # The words shown after the page name in the browser tab
@@ -90,4 +92,52 @@ class StudentVerificationAdmin(admin.ModelAdmin):
         if "status" in form.changed_data:
             obj.reviewed_by = request.user
             obj.reviewed_at = timezone.now()
+        super().save_model(request, obj, form, change)
+
+
+
+# The admin screen for reports: /admin/ > Problem reports
+@admin.register(ProblemReport)
+class ProblemReportAdmin(admin.ModelAdmin):
+    list_display = ("category", "short_message", "user", "status", "created_at")
+    list_filter = ("status", "category")
+    search_fields = ("message", "user__username")
+
+    # Open reports first, then newest first ("-" means biggest first)
+    ordering = ("status", "-created_at")
+
+    actions = ["mark_resolved"]
+
+    # What the student wrote cannot be edited by the admin; only the status can change
+    readonly_fields = ("user", "category", "message", "created_at", "resolved_at", "resolved_by")
+
+    # Admins only review reports. They don't create them, so hide the Add button.
+    def has_add_permission(self, request):
+        return False
+
+    # A list column: only the first 60 characters of the message, so the table stays tidy
+    @admin.display(description="Message")
+    def short_message(self, obj):
+        return obj.message[:60]
+
+    # Runs when the admin picks "Mark selected reports as resolved" in the Action drop-down
+    @admin.action(description="Mark selected reports as resolved")
+    def mark_resolved(self, request, queryset):
+        count = queryset.update(
+            status=ProblemReport.Status.RESOLVED,
+            resolved_at=timezone.now(),
+            resolved_by=request.user,
+        )
+        self.message_user(request, f"{count} report(s) marked as resolved.")
+
+    # Runs when an admin saves one report. Keeps "resolved by / at" in step with the status.
+    def save_model(self, request, obj, form, change):
+        if "status" in form.changed_data:
+            if obj.status == ProblemReport.Status.RESOLVED:
+                obj.resolved_at = timezone.now()
+                obj.resolved_by = request.user
+            else:
+                # Re-opened: clear the "resolved" details
+                obj.resolved_at = None
+                obj.resolved_by = None
         super().save_model(request, obj, form, change)

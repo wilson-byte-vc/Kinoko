@@ -18,10 +18,11 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.views.decorators.cache import never_cache
 from pages import views
-from kinoko import account_views
+from kinoko import account_views, report_views
 from django.urls import path
 from django.conf import settings                    # lets us read DEBUG and the media settings
 from django.conf.urls.static import static          # a helper that serves uploaded files
+
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -38,6 +39,7 @@ urlpatterns = [
 
     path('settings/', views.settings, name='settings'),
     path('theme/', views.set_theme, name='set_theme'),
+    path('report/', report_views.report_problem, name='report'),
 
     path('profile/', views.profile, name='profile'),
     path('posts/<int:post_id>/like/', views.like_post, name='like_post'),

@@ -1,0 +1,22 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{# extrastyle = an empty spot in Django's <head> made for extra CSS. block.super keeps Django's own CSS. #}
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% endblock %}
+
+{# branding = the top-left corner of the admin header. This is Django's own block with the logo added. #}
+{% block branding %}
+<div id="site-name">
+    <a href="{% url 'admin:index' %}" class="kinoko-admin__brand">
+        <img class="kinoko-admin__logo" src="{% static 'image/mmu-logo.webp' %}" alt="Multimedia University">
+        <span>{{ site_header|default:"Kinoko Admin" }}</span>
+    </a>
+</div>
+{# Django's light/dark button, only shown before login (same as Django's own template) #}
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
