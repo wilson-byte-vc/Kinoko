@@ -3,6 +3,7 @@ import re
 from io import BytesIO
 
 from django import forms
+from django.core.files.base import ContentFile
 from django.urls import reverse_lazy
 from django.utils import timezone
 from PIL import Image, ImageOps
@@ -73,9 +74,11 @@ class ProfileSetupForm(forms.Form):
     username = username_field()
     date_of_birth = forms.DateField(widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'))
     gender = forms.ChoiceField(choices=[('', 'Choose one')] + Profile.GENDER_CHOICES)
-    student_id = forms.ImageField(
-        # "capture" opens the camera straight away on a phone. On a computer it opens the file picker instead.
-        widget=forms.FileInput(attrs={'accept': 'image/*', 'capture': 'environment'}),
+    # The camera script on the setup page fills this hidden box with the photo, written as text.
+    # It is not a file box, so an uploaded file is never accepted.
+    student_id = forms.CharField(
+        widget=forms.HiddenInput,
+        error_messages={'required': "Take a photo of your student ID."},
     )
 
     def clean_username(self):
@@ -88,9 +91,17 @@ class ProfileSetupForm(forms.Form):
             raise forms.ValidationError("Date of birth can't be in the future.")
         return dob
 
-    # Shrink the ID photo and keep it as JPEG bytes.
+    # Turn the camera's text back into a picture, shrink it and keep it as JPEG bytes.
     def clean_student_id(self):
-        image = open_image(self.cleaned_data['student_id'], MAX_ID_PHOTO_MB)
+        start = 'data:image/jpeg;base64,'  # how the camera script's text always begins
+        text = self.cleaned_data['student_id']
+        try:
+            if not text.startswith(start):
+                raise ValueError
+            photo = ContentFile(base64.b64decode(text[len(start):], validate=True))
+        except ValueError:
+            raise forms.ValidationError("That photo didn't come through. Take it again.")
+        image = open_image(photo, MAX_ID_PHOTO_MB)
         image.thumbnail((ID_PHOTO_SIDE, ID_PHOTO_SIDE))  # shrinks only, keeps the shape
         return to_jpeg_bytes(image)
 

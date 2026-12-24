@@ -15,8 +15,7 @@
         <h1>Set up your profile</h1>
         <p class="profile-muted">Your date of birth and gender can't be changed later, so check them before you continue.</p>
 
-        <!-- enctype is needed, or the ID photo is not sent -->
-        <form class="profile-form" method="post" enctype="multipart/form-data">
+        <form class="profile-form" method="post">
             {% csrf_token %}
 
             <div class="profile-field">
@@ -40,8 +39,19 @@
             </div>
 
             <div class="profile-field">
-                <label for="{{ form.student_id.id_for_label }}">Photo of your student ID</label>
+                <span class="profile-label">Photo of your student ID</span>
+                <!-- A hidden box: the camera script below puts the photo in it. There is no file picker. -->
                 {{ form.student_id }}
+
+                <video id="camera-video" class="camera-view" autoplay playsinline muted hidden></video>
+                <img id="camera-photo" class="camera-view" alt="Photo of your student ID" hidden>
+                <p id="camera-status" class="profile-muted">This needs your camera.</p>
+                <div class="profile-actions">
+                    <button type="button" id="camera-take" class="profile-btn" hidden>Take photo</button>
+                    <button type="button" id="camera-retake" class="profile-btn" hidden>Retake</button>
+                    <button type="button" id="camera-again" class="profile-btn" hidden>Try again</button>
+                </div>
+
                 <p class="profile-error">{{ form.student_id.errors.0 }}</p>
             </div>
 
@@ -50,4 +60,74 @@
     </section>
 
     <script src="{% static 'js/htmx.min.js' %}"></script>
+
+    <!-- The camera for the student ID photo. It only uses the live camera, never files or the gallery. -->
+    <script>
+    (function () {
+        const box = document.getElementById('id_student_id');   // the hidden box Django reads
+        const video = document.getElementById('camera-video');  // the live picture
+        const photo = document.getElementById('camera-photo');  // the photo just taken
+        const status = document.getElementById('camera-status');
+        const take = document.getElementById('camera-take');
+        const retake = document.getElementById('camera-retake');
+        const again = document.getElementById('camera-again');
+        let stream = null;
+
+        function stopCamera() {
+            if (stream) stream.getTracks().forEach(track => track.stop());  // turns the camera light off
+            stream = null;
+        }
+
+        function showPhoto() {
+            stopCamera();
+            photo.src = box.value;
+            photo.hidden = false;
+            retake.hidden = false;
+            video.hidden = take.hidden = again.hidden = true;
+            status.textContent = '';
+        }
+
+        async function startCamera() {
+            stopCamera();
+            box.value = '';
+            video.hidden = photo.hidden = take.hidden = retake.hidden = again.hidden = true;
+            status.textContent = 'Opening the camera. Press Allow if your browser asks.';
+            try {
+                // 'environment' means the back camera on a phone
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment', width: { ideal: 1280 } },
+                });
+            } catch (error) {
+                again.hidden = false;
+                status.textContent = "Can't open the camera. Allow camera access, then press Try again.";
+                return;
+            }
+            video.srcObject = stream;
+            video.hidden = take.hidden = false;
+            status.textContent = 'Hold your student ID up to the camera.';
+        }
+
+        take.addEventListener('click', function () {
+            if (!video.videoWidth) return;  // the camera isn't showing a picture yet
+            // Draw what the camera sees onto a canvas (at most 1280 wide or tall), then save it as JPEG text
+            const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(video.videoWidth * scale);
+            canvas.height = Math.round(video.videoHeight * scale);
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            box.value = canvas.toDataURL('image/jpeg', 0.85);
+            showPhoto();
+        });
+
+        retake.addEventListener('click', startCamera);
+        again.addEventListener('click', startCamera);
+
+        // If saving failed (for example the username was taken), the photo is still there.
+        if (box.value) {
+            showPhoto();
+        } else {
+            startCamera();  // open the camera straight away
+        }
+    })();
+    </script>
 {% endblock %}

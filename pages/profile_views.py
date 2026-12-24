@@ -28,7 +28,7 @@ def profile_setup(request):
         return redirect('profile')
 
     if request.method == 'POST':
-        form = ProfileSetupForm(request.POST, request.FILES)  # FILES holds the ID photo
+        form = ProfileSetupForm(request.POST)  # no request.FILES: the ID photo must come from the camera
         if form.is_valid():
             try:
                 with transaction.atomic():
