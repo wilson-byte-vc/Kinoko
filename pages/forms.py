@@ -1,15 +1,16 @@
 import base64
 import re
+from datetime import date
 from io import BytesIO
 
 from django import forms
 from django.core.files.base import ContentFile
 from django.urls import reverse_lazy
-from django.utils import timezone
 from PIL import Image, ImageOps
 
 from .models import Profile
 
+LATEST_BIRTH_DATE = date(2009, 12, 31)  # students must be born on or before this day
 MAX_PICTURE_MB = 5
 MAX_ID_PHOTO_MB = 10
 PICTURE_SIZE = 256    # profile pictures are cropped to a square this many pixels wide
@@ -72,7 +73,9 @@ def username_field():
 
 class ProfileSetupForm(forms.Form):
     username = username_field()
-    date_of_birth = forms.DateField(widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'))
+    # "max" greys out later dates in the calendar. The real check is clean_date_of_birth below.
+    date_of_birth = forms.DateField(widget=forms.DateInput(
+        attrs={'type': 'date', 'max': LATEST_BIRTH_DATE.isoformat()}, format='%Y-%m-%d'))
     gender = forms.ChoiceField(choices=[('', 'Choose one')] + Profile.GENDER_CHOICES)
     # The camera script on the setup page fills this hidden box with the photo, written as text.
     # It is not a file box, so an uploaded file is never accepted.
@@ -84,11 +87,11 @@ class ProfileSetupForm(forms.Form):
     def clean_username(self):
         return check_username(self.cleaned_data['username'])
 
-    # A birthday can't be after today.
+    # Nobody born after 2009 can finish the setup.
     def clean_date_of_birth(self):
         dob = self.cleaned_data['date_of_birth']
-        if dob > timezone.localdate():
-            raise forms.ValidationError("Date of birth can't be in the future.")
+        if dob > LATEST_BIRTH_DATE:
+            raise forms.ValidationError("Date of birth must be in 2009 or earlier.")
         return dob
 
     # Turn the camera's text back into a picture, shrink it and keep it as JPEG bytes.
