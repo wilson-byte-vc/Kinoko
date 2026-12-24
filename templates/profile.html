@@ -11,9 +11,9 @@
     <!-- The card is its own file so HTMX can swap just this part after you press Save -->
     {% include "profile_card.html" %}
 
-    <!-- The password steps swap inside this box -->
-    <section class="profile-card" id="password-box">
-        {% include "profile_password.html" %}
+    <!-- Password: blank for now. Changing the password will go here later. -->
+    <section class="profile-card">
+        <h2>Password</h2>
     </section>
 
     <script src="{% static 'js/htmx.min.js' %}"></script>

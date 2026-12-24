@@ -121,17 +121,3 @@ class ProfileEditForm(forms.Form):
             return ''
         image = ImageOps.fit(open_image(upload, MAX_PICTURE_MB), (PICTURE_SIZE, PICTURE_SIZE))
         return 'data:image/jpeg;base64,' + base64.b64encode(to_jpeg_bytes(image)).decode()
-
-
-# ---------- changing the password ----------
-
-class PasswordStartForm(forms.Form):
-    current_password = forms.CharField(widget=forms.PasswordInput)
-    new_password = forms.CharField(widget=forms.PasswordInput)
-    confirm_password = forms.CharField(widget=forms.PasswordInput)
-
-
-class PasswordCodeForm(forms.Form):
-    code = forms.CharField(max_length=6, min_length=6, widget=forms.TextInput(attrs={
-        'inputmode': 'numeric', 'autocomplete': 'one-time-code',
-    }))
