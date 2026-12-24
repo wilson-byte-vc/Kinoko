@@ -84,3 +84,53 @@
     border: 0;
     border-top: 1px solid var(--glass-border);
 }
+
+
+
+/* ---------- Right column: the section that is open ---------- */
+
+/* Takes all the width the left column leaves (flex: 1), with space around the content */
+.settings__main {
+    flex: 1;
+    min-width: 0;                        /* lets the column shrink instead of pushing the box wider */
+    padding: 0 24px 24px;
+}
+
+/* "Account" or "Appearance". Same height and line as the "Settings" title on the left,
+   so the two lines meet across the box. */
+.settings__heading {
+    margin: 0;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--glass-border);
+    font-size: 1.15rem;
+}
+
+/* One setting: its name on the left, its control (switch or button) on the right */
+.settings__row {
+    display: flex;
+    align-items: center;                 /* name and control on the same line */
+    justify-content: space-between;      /* pushes them to opposite ends */
+    gap: 16px;
+    margin-top: 20px;
+    padding: 18px 16px;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-card);
+}
+
+/* The "Change password" link, drawn as a pill button (same look as the buttons on the popup cards) */
+.settings__button {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 20px;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-pill);
+    background: var(--glass);
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;               /* links: no underline */
+}
+
+.settings__button:hover {
+    background: var(--glass-hover);
+}
