@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Delete Account · Kinoko{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/friends.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="friends-container">
+
+    <h1>Delete Account</h1>
+
+    <section class="friends-card">
+        <h2>Are you sure?</h2>
+
+        <p>
+            Deleting your account is permanent.
+            Your profile and friendships will be deleted.
+        </p>
+
+        {% if error %}
+            <p style="color: red;">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST" action="{% url 'delete_account' %}">
+            {% csrf_token %}
+
+            <label for="password">Confirm your password</label>
+
+            <input
+                type="password"
+                id="password"
+                name="password"
+                required
+                autocomplete="current-password"
+            >
+
+            <button type="submit" class="friend-btn friend-btn-danger">
+                Permanently Delete Account
+            </button>
+        </form>
+
+        <a href="{% url 'settings' %}" class="friend-btn">
+            Cancel
+        </a>
+    </section>
+
+</div>
+{% endblock %}

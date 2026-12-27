@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from kinoko.models import FriendRequest
+from kinoko.models import FriendRequest, BlockedUser
 from django.db.models import Q
 from django.views.decorators.cache import never_cache
 from django.utils import timezone
@@ -81,6 +81,20 @@ def search(request):
         is_staff=False
     ).exclude(pk=request.user.pk)
 
+    blocked_relationships = BlockedUser.objects.filter(
+        Q (blocker=request.user) | Q(blocked=request.user)
+    )
+
+    blocked_ids = set()
+
+    for block in blocked_relationships:
+        if block.blocker_id == request.user.pk:
+            blocked_ids.add(block.blocked_id)
+        else:
+            blocked_ids.add(block.blocker_id)
+
+    students = students.exclude(pk__in=blocked_ids)
+
     # Search by name or account ID
     query = request.GET.get("q", "").strip()
 
@@ -104,7 +118,7 @@ def search(request):
     friendship_status = {}
 
     now = timezone.now()
-    cooldown = timedelta(seconds=60)
+    cooldown = timedelta(minutes=10)
 
     for relationship in relationships:
         if relationship.sender_id == request.user.pk:

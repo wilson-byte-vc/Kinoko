@@ -22,7 +22,7 @@ from kinoko import account_views, report_views
 from django.urls import path
 from django.conf import settings                    # lets us read DEBUG and the media settings
 from django.conf.urls.static import static          # a helper that serves uploaded files
-
+from . import block_views, delete_account_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -141,8 +141,31 @@ urlpatterns = [
         "friends/",
         account_views.friends_list,
         name="friends_list"
-    )
+    ),
 
+    path(
+        "block/<int:user_id>/",
+        block_views.block_user,
+        name="block_user"
+    ),
+
+    path(
+        "unblock/<int:user_id>/",
+        block_views.unblock_user,
+        name="unblock_user"
+    ),
+
+    path(
+        "blocked-users/",
+        block_views.blocked_users,
+        name="blocked_users"
+    ),
+
+    path(
+        "delete-account/",
+        delete_account_views.delete_account,
+        name="delete_account"
+    ),
 ]
 
 # While DEBUG is on (on your own computer), the dev server hands out the uploaded photos.

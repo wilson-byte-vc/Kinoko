@@ -21,7 +21,7 @@ from datetime import timedelta
 from django.db import transaction, IntegrityError
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
-from kinoko.models import FriendRequest
+from kinoko.models import FriendRequest, BlockedUser
 from .tokens import email_verification_token
 from .models import EmailVerification, LoginAttempt
 
@@ -389,6 +389,17 @@ def send_friend_request(request, user_id):
         return HttpResponse(
             "You cannot send a friend request to yourself.",
             status=400
+        )
+    
+    is_blocked = BlockedUser.objects.filter(
+        Q(blocker=sender, blocked=receiver) |
+        Q(blocker=receiver, blocked=sender)
+    ).exists()
+
+    if is_blocked:
+        return HttpResponse(
+            "Friend request unvaliable.",
+            status=403
         )
 
     existing_request = FriendRequest.objects.filter(

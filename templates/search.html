@@ -22,6 +22,10 @@
             My Friends
         </a>
 
+        <a href="{% url 'blocked_users' %}" class="friend-btn">
+            Blocked Users
+        </a>
+
     </div>
 
     <form method="GET"
@@ -142,7 +146,18 @@
     </button>
 
 {% endif %}
+<form method="POST"
+      action="{% url 'block_user' student.pk %}">
+
+    {% csrf_token %}
+
+    <button type="submit"
+            class="friend-btn friend-btn-danger">
+        Block
+    </button>
+</form>
                 </div>
+
             </div>
 
         {% empty %}

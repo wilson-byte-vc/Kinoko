@@ -66,8 +66,14 @@
                 {# A normal link to Yuji's change-password page #}
                 <a class="settings__button" href="{% url 'password_change' %}">Change password</a>
             </div>
+
+            <div class="settings__row">
+                <span>Delete account</span>
+                <a class="settings__button" href="{% url 'delete_account' %}">
+                    Delete account
+                </a>
+            </div>
         {% endif %}
     </div>
-
 </section>
 {% endblock %}

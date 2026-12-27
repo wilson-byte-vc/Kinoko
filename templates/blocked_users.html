@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Blocked Users · Kinoko{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/friends.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="friends-container">
+
+    <h1>Blocked Users</h1>
+
+    <a href="{% url 'search' %}" class="friend-btn" style="margin-bottom: 20px; display: inline-block">
+        Back to Find Friends
+    </a>
+
+    <section class="friends-card">
+        <h2>People You've Blocked</h2>
+
+        {% for block in blocks %}
+
+            <div class="friend-item">
+
+                <div class="friend-info">
+                    <p class="friend-name">
+                        {{ block.blocked.first_name|default:block.blocked.username }}
+                    </p>
+                </div>
+
+                <div class="friend-actions">
+                    <form method="POST"
+                          action="{% url 'unblock_user' block.blocked.pk %}">
+                        {% csrf_token %}
+
+                        <button type="submit" class="friend-btn">
+                            Unblock
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p class="friends-empty">
+                You haven't blocked anyone.
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+{% endblock %}
