@@ -10,6 +10,13 @@ from django.http import Http404
 from django.views.decorators.http import require_POST
 from django.utils.http import url_has_allowed_host_and_scheme
 
+# get_object_or_404: fetch one row, or show a "404 Not Found" page if it doesn't exist
+from django.shortcuts import render, redirect, get_object_or_404
+
+from kinoko.models import FriendRequest, BlockedUser
+from .models import Post          # the model from step 1 (the dot means "this same app")
+
+
 @never_cache
 def index(request):
     return render(request, 'index.html')
@@ -39,10 +46,17 @@ COMMUNITIES = [
     {'name': 'Coding Club', 'latest': '', 'unread': 0},
 ]
 
-# Adds "liked" and the like count to a post. Who liked what is kept in the session for now.
+
+
+
+# Adds "liked" and "like_count" to a Post so like_button.html can use them.
+# Who liked what is still kept in the session for now.
 def with_like_state(request, post):
-    liked = post['id'] in request.session.get('liked_posts', [])
-    return {**post, 'liked': liked, 'like_count': post['likes'] + (1 if liked else 0)}
+    post.liked = post.id in request.session.get('liked_posts', [])   # did this person like it?
+    post.like_count = 1 if post.liked else 0   # TODO step 5: count real likes from a Like table
+    return post
+
+
 
 @never_cache
 @login_required(login_url="landing")
@@ -57,8 +71,12 @@ def home(request):
         {'name': 'Aisyah', 'seen': True},
         {'name': 'Jun', 'seen': True},
     ]
-    posts = [with_like_state(request, p) for p in POSTS]
+    # select_related loads each post's author and profile in the same query,
+    # so the page doesn't ask the database again for every post.
+    # The model's Meta already sorts the newest post first.
+    posts = [with_like_state(request, p) for p in Post.objects.select_related('author__profile')]
     return render(request, 'home.html', {'stories': stories, 'posts': posts, 'communities': COMMUNITIES})
+
 
 
 @never_cache
@@ -67,10 +85,12 @@ def reels(request):
     return render(request, 'reels.html')
 
 
+
 @never_cache
 @login_required(login_url="landing")
 def messages(request):
     return render(request, 'messages.html')
+
 
 
 @never_cache
@@ -147,16 +167,19 @@ def search(request):
     })
 
 
+
 @never_cache
 @login_required(login_url="landing")
 def notifications(request):
     return render(request, 'notifications.html')
 
 
+
 @never_cache
 @login_required(login_url="landing")
 def create(request):
     return render(request, 'create.html')
+
 
 
 @never_cache                                  # the browser must not reuse an old copy of this page
@@ -179,10 +202,8 @@ def settings(request):
 @never_cache
 @login_required(login_url="landing")
 def like_post(request, post_id):
-    post = next((p for p in POSTS if p['id'] == post_id), None)
-    if post is None:
-        raise Http404
-
+    post = get_object_or_404(Post, id=post_id)   # a real post, or a 404 page
+    
     if request.method == 'POST':
         liked_posts = request.session.get('liked_posts', [])
         if post_id in liked_posts:

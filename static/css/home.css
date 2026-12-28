@@ -456,3 +456,16 @@
 .panel__list li:nth-child(4n + 4) .panel__avatar { background: #fbcfe8; }
 
 
+/* The caption under the header of a post */
+.post__text {
+    margin: 0;
+    padding: 0 16px 12px;
+    overflow-wrap: anywhere;    /* a very long word wraps instead of breaking the card */
+}
+
+/* Shown when there are no posts */
+.feed__empty {
+    text-align: center;
+    color: var(--text-soft);
+    padding: 32px 0;
+}
