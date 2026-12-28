@@ -58,3 +58,30 @@ class Post(models.Model):
     # How a post is written as text, e.g. in the admin.
     def __str__(self):
         return f"{self.author.username}: {self.text[:30]}"
+    
+# pages/models.py  (add at the bottom, under Post)
+
+
+
+# One row = one student liked one post.
+class Like(models.Model):
+    # Who pressed the heart. If the account is deleted, their likes go too.
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="likes")
+
+    # Which post. If the post is deleted, its likes go too.
+    # related_name="likes" lets us write post.likes.count() and Count("likes") later.
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="likes")
+
+    # When it happened (filled in automatically). The Activity page will sort by it.
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        # The database itself refuses a second row with the same user and post,
+        # so nobody can like the same post twice, even by double-clicking fast.
+        constraints = [
+            models.UniqueConstraint(fields=["user", "post"], name="one_like_per_user_per_post"),
+        ]
+        ordering = ["-created_at"]      # newest like first
+
+    def __str__(self):
+        return f"{self.user.username} likes post {self.post_id}"
