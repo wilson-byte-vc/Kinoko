@@ -29,3 +29,32 @@ class Profile(models.Model):
 
     def __str__(self):
         return self.username
+
+
+# pages/models.py  (add at the bottom, under Profile)
+
+# One row per post a student writes on the home feed.
+class Post(models.Model):
+    # Who wrote it. ForeignKey = "many posts belong to one user".
+    # CASCADE: if the account is deleted, their posts go with it.
+    # related_name="posts" lets us write user.posts.all() later.
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="posts")
+
+    # The caption. CharField = short text with a limit (500 characters).
+    text = models.CharField(max_length=500)
+
+    # An optional picture. blank=True means the form may leave it empty.
+    # upload_to="posts/" saves it in media/posts/ (your MEDIA settings already exist).
+    photo = models.ImageField(upload_to="posts/", blank=True)
+
+    # Filled in automatically with the time the post is created.
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    # Meta holds settings about the table itself.
+    class Meta:
+        # "-" means biggest first, so the newest post is first everywhere.
+        ordering = ["-created_at"]
+
+    # How a post is written as text, e.g. in the admin.
+    def __str__(self):
+        return f"{self.author.username}: {self.text[:30]}"
