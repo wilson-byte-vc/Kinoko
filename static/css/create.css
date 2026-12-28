@@ -1,0 +1,75 @@
+/* ---------- Create a post page ---------- */
+
+/* One glass box in the middle, like the Report page */
+.create {
+    box-sizing: border-box;
+    max-width: 640px;
+    margin: 0 auto;                      /* centres the box */
+    padding: 28px;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-card);
+    background: var(--glass);
+    backdrop-filter: blur(var(--blur));  /* blurs the Fuji photo behind the box */
+}
+
+.create__title {
+    margin: 0 0 20px;
+    font-size: 1.15rem;
+}
+
+/* One label with its box (and its error under it) */
+.create__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.create__field label {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.create__field textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #1b2a44;
+    font: inherit;
+    resize: vertical;                    /* taller only, never wider than the box */
+}
+
+/* The "Choose file" control keeps the page's text colour */
+.create__field input[type="file"] {
+    color: var(--text);
+    font: inherit;
+}
+
+/* Django prints errors as <ul class="errorlist">: remove the bullet and spacing */
+.create__field .errorlist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: #ffd0d0;
+    font-size: 0.9rem;
+}
+
+/* The pink pill button, same as the Report page */
+.create__button {
+    height: 44px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--accent-pink);
+    color: var(--accent-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.create__button:hover {
+    background: var(--accent-lilac);
+}

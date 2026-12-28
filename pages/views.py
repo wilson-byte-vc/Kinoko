@@ -9,6 +9,7 @@ from datetime import timedelta
 from django.http import Http404
 from django.views.decorators.http import require_POST
 from django.utils.http import url_has_allowed_host_and_scheme
+from .post_forms import PostForm      # the form from Part A
 
 # get_object_or_404: fetch one row, or show a "404 Not Found" page if it doesn't exist
 from django.shortcuts import render, redirect, get_object_or_404
@@ -178,7 +179,17 @@ def notifications(request):
 @never_cache
 @login_required(login_url="landing")
 def create(request):
-    return render(request, 'create.html')
+    if request.method == "POST":
+        # request.POST holds the caption, request.FILES holds the uploaded photo
+        form = PostForm(request.POST, request.FILES)
+        if form.is_valid():
+            post = form.save(commit=False)   # build the Post, but don't save yet
+            post.author = request.user       # the logged-in student, never taken from the form
+            post.save()                      # now write it to the database
+            return redirect("home")          # redirect after posting, so Refresh can't post twice
+    else:
+        form = PostForm()                    # first visit: an empty form
+    return render(request, "create.html", {"form": form})
 
 
 
@@ -203,7 +214,7 @@ def settings(request):
 @login_required(login_url="landing")
 def like_post(request, post_id):
     post = get_object_or_404(Post, id=post_id)   # a real post, or a 404 page
-    
+
     if request.method == 'POST':
         liked_posts = request.session.get('liked_posts', [])
         if post_id in liked_posts:
