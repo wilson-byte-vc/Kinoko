@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from kinoko.models import FriendRequest, BlockedUser
-from django.db.models import Q
+from django.db.models import Q, Count      # Count: counts related rows (the likes) in one query
 from django.views.decorators.cache import never_cache
 from django.utils import timezone
 from datetime import timedelta
@@ -15,7 +15,7 @@ from .post_forms import PostForm      # the form from Part A
 from django.shortcuts import render, redirect, get_object_or_404
 
 from kinoko.models import FriendRequest, BlockedUser
-from .models import Post          # the model from step 1 (the dot means "this same app")
+from .models import Post, Like             # replaces "from .models import Post"       # the model from step 1 (the dot means "this same app")
 
 
 @never_cache
@@ -52,11 +52,14 @@ COMMUNITIES = [
 
 # Adds "liked" and "like_count" to a Post so like_button.html can use them.
 # Who liked what is still kept in the session for now.
-def with_like_state(request, post):
-    post.liked = post.id in request.session.get('liked_posts', [])   # did this person like it?
-    post.like_count = 1 if post.liked else 0   # TODO step 5: count real likes from a Like table
-    return post
-
+# Marks each post with "liked": did THIS student like it?
+# One query fetches all of their likes, so the page doesn't ask once per post.
+def with_like_state(user, posts):
+    posts = list(posts)                                  # run the query now, so the attributes we set stay
+    liked_ids = set(Like.objects.filter(user=user).values_list("post_id", flat=True))
+    for post in posts:
+        post.liked = post.id in liked_ids                # True or False for the heart
+    return posts
 
 
 @never_cache
@@ -75,7 +78,9 @@ def home(request):
     # select_related loads each post's author and profile in the same query,
     # so the page doesn't ask the database again for every post.
     # The model's Meta already sorts the newest post first.
-    posts = [with_like_state(request, p) for p in Post.objects.select_related('author__profile')]
+    # annotate(like_count=Count("likes")) adds a like_count number to every post,
+    # counted by the database in the same query. liked comes from with_like_state.
+    posts = with_like_state(request.user, Post.objects.select_related('author__profile').annotate(like_count=Count('likes')))
     return render(request, 'home.html', {'stories': stories, 'posts': posts, 'communities': COMMUNITIES})
 
 
@@ -216,18 +221,22 @@ def like_post(request, post_id):
     post = get_object_or_404(Post, id=post_id)   # a real post, or a 404 page
 
     if request.method == 'POST':
-        liked_posts = request.session.get('liked_posts', [])
-        if post_id in liked_posts:
-            liked_posts.remove(post_id)        # pressing again = unlike
-        else:
-            liked_posts.append(post_id)
-        request.session['liked_posts'] = liked_posts   # assign it back so Django saves the change
+        # get_or_create: finds this student's like, or makes it.
+        # created is True when it didn't exist yet.
+        like, created = Like.objects.get_or_create(user=request.user, post=post)
+        if not created:
+            like.delete()                        # it already existed, so pressing again = unlike
 
         # HTMX asks for the button only; a normal form submit goes back to the page
         if request.headers.get('HX-Request'):
-            return render(request, 'like_button.html', {'post': with_like_state(request, post)})
+            # fetch the post again with its fresh like count
+            post = Post.objects.annotate(like_count=Count('likes')).get(id=post_id)
+            post = with_like_state(request.user, [post])[0]
+            return render(request, 'like_button.html', {'post': post})
 
     return redirect('home')
+
+
 
 # For the theme changing
 @require_POST
@@ -242,6 +251,8 @@ def set_theme(request):
         return redirect("home")
     return redirect(next_url)
 
+
+
 @never_cache
 @login_required(login_url="landing")
 def activity(request):
@@ -254,6 +265,9 @@ def activity(request):
     posts = [posts_by_id[i] for i in reversed(liked_ids) if i in posts_by_id]
 
     return render(request, "activity.html", {"tab": tab, "posts": posts})
+
+
+
 
 @never_cache
 @login_required(login_url="landing")

@@ -1,7 +1,6 @@
 from django.conf import settings
 from django.db import models
 
-
 # One row per student: what they filled in on the first-time setup page.
 # Saved in the database, so it stays after logging out (the old session version didn't).
 class Profile(models.Model):
@@ -29,6 +28,7 @@ class Profile(models.Model):
 
     def __str__(self):
         return self.username
+
 
 
 # pages/models.py  (add at the bottom, under Profile)
@@ -85,3 +85,6 @@ class Like(models.Model):
 
     def __str__(self):
         return f"{self.user.username} likes post {self.post_id}"
+
+
+
