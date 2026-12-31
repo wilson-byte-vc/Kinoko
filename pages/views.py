@@ -259,10 +259,12 @@ def activity(request):
     # which tab: /activity/ is Likes, /activity/?tab=comments is Comments
     tab = "comments" if request.GET.get("tab") == "comments" else "likes"
 
-    posts_by_id = {p["id"]: p for p in POSTS}
-    liked_ids = request.session.get("liked_posts", [])
-    # reversed, so the newest like comes first
-    posts = [posts_by_id[i] for i in reversed(liked_ids) if i in posts_by_id]
+    # This student's likes, newest first (the Like model's Meta ordering does the sorting).
+    # select_related fetches each post, its author and the profile in the same query.
+    likes = Like.objects.filter(user=request.user).select_related("post__author__profile")
+
+    # The page wants the posts, so take the post out of each like
+    posts = [like.post for like in likes]
 
     return render(request, "activity.html", {"tab": tab, "posts": posts})
 
