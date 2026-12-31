@@ -88,3 +88,22 @@ class Like(models.Model):
 
 
 
+# One row = one student saved one post (the bookmark button).
+class SavedPost(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_posts")
+
+    # related_name="saves" lets us write post.saves.count() if we ever want it
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="saves")
+
+    created_at = models.DateTimeField(auto_now_add=True)    # when it was saved
+
+    class Meta:
+        # The database refuses a second row with the same user and post
+        constraints = [
+            models.UniqueConstraint(fields=["user", "post"], name="one_save_per_user_per_post"),
+        ]
+        ordering = ["-created_at"]      # newest save first
+
+    def __str__(self):
+        return f"{self.user.username} saved post {self.post_id}"
+
