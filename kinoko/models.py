@@ -11,6 +11,8 @@ class EmailVerification(models.Model):
     is_verified = models.BooleanField(default=False)
     last_sent_at = models.DateTimeField(null=True, blank=True)
 
+
+
 class LoginAttempt(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
@@ -23,6 +25,7 @@ class LoginAttempt(models.Model):
         null=True,
         blank=True
     )
+
 
 
 # For the Student ID photo Verification
@@ -75,6 +78,8 @@ class StudentVerification(models.Model):
     def __str__(self):
         return f"{self.student_id} ({self.get_status_display()})"
 
+
+
 class FriendRequest(models.Model):
     STATUS_CHOICES = [
         ("pending", "Pending"),
@@ -123,6 +128,8 @@ name="prevent_self_friend_request"
     def __str__(self):
         return f"{self.sender} -> {self.receiver} ({self.status})"
 
+
+
 # One problem a student sends from More > Report a problem
 class ProblemReport(models.Model):
     # The choices in the drop-down: (value saved in the database, text the student sees)
@@ -135,8 +142,6 @@ class ProblemReport(models.Model):
     class Status(models.TextChoices):
         OPEN = "open", "Open"
         RESOLVED = "resolved", "Resolved"
-
-
 
     # Who sent it. SET_NULL keeps the report even if that account is deleted later.
     user = models.ForeignKey(
@@ -152,8 +157,6 @@ class ProblemReport(models.Model):
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.OPEN)
     created_at = models.DateTimeField(auto_now_add=True)
 
-
-
    # Filled in when an admin marks the report resolved
     resolved_at = models.DateTimeField(null=True, blank=True)
     resolved_by = models.ForeignKey(
@@ -166,6 +169,8 @@ class ProblemReport(models.Model):
 
     def __str__(self):
         return f"{self.get_category_display()} ({self.get_status_display()})"
+
+
 
 class BlockedUser(models.Model):
     blocker = models.ForeignKey(

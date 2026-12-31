@@ -1,0 +1,20 @@
+{# The bookmark button. Same idea as like_button.html: a real form that works without HTMX. #}
+<form class="post__save"
+    method="post"
+    action="{% url 'save_post' post.id %}"
+    hx-post="{% url 'save_post' post.id %}"
+    hx-swap="outerHTML">
+
+    {% csrf_token %}
+
+    <button id="save-{{ post.id }}"
+        class="post__action {% if post.saved %}post__action--saved{% endif %}"
+        type="submit"
+        aria-pressed="{% if post.saved %}true{% else %}false{% endif %}"
+        aria-label="{% if post.saved %}Remove from saved{% else %}Save post{% endif %}">
+
+        {# a bookmark icon #}
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+    </button>
+
+</form>

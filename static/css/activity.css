@@ -142,3 +142,20 @@
     border-bottom: 1px solid var(--glass-border);
     font-size: 1.15rem;
 }
+
+
+/* A square tile showing the caption, for posts that have no photo */
+.activity__tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    aspect-ratio: 1;                /* same square shape as the photos */
+    margin: 0;
+    padding: 12px;
+    overflow: hidden;
+    background: var(--glass);
+    text-align: center;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;        /* a long word wraps instead of spilling out */
+}

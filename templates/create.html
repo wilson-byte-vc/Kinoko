@@ -1,7 +1,35 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Create · Kinoko{% endblock %}
+{% block title %}Create a post · Kinoko{% endblock %}
+
+{# Loads create.css on this page only #}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/create.css' %}">
+{% endblock %}
 
 {% block content %}
-    <h1>Create</h1>
+<section class="create">
+    <h1 class="create__title">Create a post</h1>
+
+    {# enctype="multipart/form-data" is required, or the browser won't send the photo file #}
+    <form class="create__form" method="post" action="{% url 'create' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="create__field">
+            <label for="id_text">{{ form.text.label }}</label>
+            {{ form.text }}
+            {# Django lists any problem with this box here (nothing if there is none) #}
+            {{ form.text.errors }}
+        </div>
+
+        <div class="create__field">
+            <label for="id_photo">{{ form.photo.label }}</label>
+            {{ form.photo }}
+            {{ form.photo.errors }}
+        </div>
+
+        <button class="create__button" type="submit">Post</button>
+    </form>
+</section>
 {% endblock %}

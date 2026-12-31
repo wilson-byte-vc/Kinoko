@@ -64,30 +64,42 @@
 
 
 
+        {# One card per Post row from the database. #}
         {% for post in posts %}
             <article class="post">
                 <header class="post__header">
-                    <span class="post__avatar">{{ post.author|first }}</span>
+                    {# Profile username, or "Student" if there is none. Never the email (post.author.username). #}
+                    <span class="post__avatar">{{ post.author.profile.username|default:"Student"|first }}</span>
 
                     <div>
-                        <p class="post__author">{{ post.author }}</p>
-                        <p class="post__meta">{{ post.club }} · {{ post.time }}</p>
+                        <p class="post__author">{{ post.author.profile.username|default:"Student" }}</p>
+                        {# timesince turns the saved time into "2 hours", so we add "ago" #}
+                        <p class="post__meta">{{ post.created_at|timesince }} ago</p>
                     </div>
                 </header>
 
-                {# {% static post.photo %} builds the file's address from the path in the view. #}
-                <img class="post__photo" src="{% static post.photo %}" alt="Photo posted by {{ post.author }}">
+                <p class="post__text">{{ post.text }}</p>
+
+                {# The photo is optional, so only draw the <img> when the post has one. #}
+                {% if post.photo %}
+                    <img class="post__photo" src="{{ post.photo.url }}" alt="Photo posted by {{ post.author.profile.username|default:'a student' }}">
+                {% endif %}
 
                 <div class="post__actions">
-                    {# from the like_button.html take the function and button here. #}
                     {% include "like_button.html" %}
 
-                    <button class="post__action" type="button" aria-label="Comment, {{ post.comments }} comments">
+                    {# Commenting isn't built yet, so there is no count to show. #}
+                    <button class="post__action" type="button" aria-label="Comment (not built yet)">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-                        <span>{{ post.comments }}</span>
                     </button>
+
+                    {# the bookmark button #}
+                    {% include "save_button.html" %}                    
                 </div>
             </article>
+        {% empty %}
+            {# {% empty %} runs when there are no posts at all #}
+            <p class="feed__empty">No posts yet. Be the first to post.</p>
         {% endfor %}
 
         <script src="{% static 'js/htmx.min.js' %}"></script>

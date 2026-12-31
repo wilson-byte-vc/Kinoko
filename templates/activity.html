@@ -58,7 +58,14 @@
             <h2 class="activity__sort">Newest to oldest</h2>
             <ul class="activity__grid">
                 {% for post in posts %}
-                    <li><img src="{% static post.photo %}" alt="Photo posted by {{ post.author }}"></li>
+                    <li>
+                        {# A post may have no photo, so show its caption as a square tile instead #}
+                        {% if post.photo %}
+                            <img src="{{ post.photo.url }}" alt="Photo posted by {{ post.author.profile.username|default:'a student' }}">
+                        {% else %}
+                            <p class="activity__tile">{{ post.text }}</p>
+                        {% endif %}
+                    </li>
                 {% endfor %}
             </ul>
         {% else %}

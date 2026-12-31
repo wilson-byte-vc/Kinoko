@@ -46,6 +46,7 @@ urlpatterns = [
     path('profile/setup/', profile_views.profile_setup, name='profile_setup'),
     path('profile/check-username/', profile_views.username_status, name='check_username'),
     path('posts/<int:post_id>/like/', views.like_post, name='like_post'),
+    path('posts/<int:post_id>/save/', views.save_post, name='save_post'),
 
     path('register/', account_views.register, name='register'),
     path('check-password/', account_views.check_password, name='check_password'),

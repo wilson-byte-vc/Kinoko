@@ -1,88 +1,35 @@
-{% extends "base.html" %}
-{% load static %}
+        {# One card per Post row from the database. #}
+        {% for post in posts %}
+            <article class="post">
+                <header class="post__header">
+                    {# The name is the profile username. If the student hasn't set up a profile, show "Student". #}
+                    {# We never fall back to post.author.username, because that is their email. #}
+                    <span class="post__avatar">{{ post.author.profile.username|default:"Student"|first }}</span>
 
-{% block title %}My Friends · Kinoko{% endblock %}
+                    <div>
+                        <p class="post__author">{{ post.author.profile.username|default:"Student" }}</p>
+                        {# timesince turns the saved time into "2 hours", so we add "ago" #}
+                        <p class="post__meta">{{ post.created_at|timesince }} ago</p>
+                    </div>
+                </header>
 
-{% block extra_css %}
-    <link rel="stylesheet" href="{% static 'css/friends.css' %}">
-{% endblock %}
+                <p class="post__text">{{ post.text }}</p>
 
-{% block content %}
+                {# The photo is optional, so only draw the <img> when the post has one. #}
+                {% if post.photo %}
+                    <img class="post__photo" src="{{ post.photo.url }}" alt="Photo posted by {{ post.author.profile.username|default:'a student' }}">
+                {% endif %}
 
-<div class="friends-container">
+                <div class="post__actions">
+                    {% include "like_button.html" %}
 
-    <h1>My Friends</h1>
-
-    <div class="friends-navigation">
-
-        <a href="{% url 'search' %}" class="friend-btn">
-            Find Friends
-        </a>
-
-        <a href="{% url 'friend_requests' %}" class="friend-btn">
-            Friend Requests
-        </a>
-
-    </div>
-
-    <section class="friends-card">
-
-        <h2>Friends ({{ friends|length }})</h2>
-
-        {% for friend in friends %}
-
-            <div class="friend-item"
-                 id="friend-{{ friend.friendship_id }}">
-
-                <div class="friend-avatar">
-                    {{ friend.user.first_name|default:"S"|slice:":1"|upper }}
-                </div>
-
-                <div class="friend-info">
-
-                    <p class="friend-name">
-                        {% if friend.user.first_name %}
-                            {{ friend.user.first_name }}
-                        {% else %}
-                            Student #{{ friend.user.pk }}
-                        {% endif %}
-                    </p>
-
-                    <p class="friend-status">
-                        Friends
-                    </p>
-
-                </div>
-
-                <form class="friend-actions"
-                      method="POST"
-                      action="{% url 'remove_friend' friend.friendship_id %}"
-                      hx-post="{% url 'remove_friend' friend.friendship_id %}"
-                      hx-target="#friend-{{ friend.friendship_id }}"
-                      hx-confirm="Are you sure you want to remove this friend?">
-
-                    {% csrf_token %}
-
-                    <button type="submit"
-                            class="friend-btn friend-btn-danger">
-                        Remove Friend
+                    {# Commenting isn't built yet, so there is no count to show. #}
+                    <button class="post__action" type="button" aria-label="Comment (not built yet)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
                     </button>
-
-                </form>
-
-            </div>
-
+                </div>
+            </article>
         {% empty %}
-
-            <p class="friends-empty">
-                You don't have any friends yet.
-            </p>
-
+            {# {% empty %} runs when the list has no posts at all. #}
+            <p class="feed__empty">No posts yet. Be the first to post.</p>
         {% endfor %}
-
-    </section>
-
-</div>
-
-<script src="{% static 'js/htmx.min.js' %}"></script>
-{% endblock %}

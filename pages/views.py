@@ -2,13 +2,20 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from kinoko.models import FriendRequest, BlockedUser
-from django.db.models import Q
+from django.db.models import Q, Count      # Count: counts related rows (the likes) in one query
 from django.views.decorators.cache import never_cache
 from django.utils import timezone
 from datetime import timedelta
 from django.http import Http404
 from django.views.decorators.http import require_POST
 from django.utils.http import url_has_allowed_host_and_scheme
+from .post_forms import PostForm      # the form from Part A
+
+# get_object_or_404: fetch one row, or show a "404 Not Found" page if it doesn't exist
+from django.shortcuts import render, redirect, get_object_or_404
+
+from kinoko.models import FriendRequest, BlockedUser
+from .models import Post, Like, SavedPost             # replaces "from .models import Post"       
 
 @never_cache
 def index(request):
@@ -39,10 +46,20 @@ COMMUNITIES = [
     {'name': 'Coding Club', 'latest': '', 'unread': 0},
 ]
 
-# Adds "liked" and the like count to a post. Who liked what is kept in the session for now.
-def with_like_state(request, post):
-    liked = post['id'] in request.session.get('liked_posts', [])
-    return {**post, 'liked': liked, 'like_count': post['likes'] + (1 if liked else 0)}
+
+
+
+# Adds "liked" and "like_count" to a Post so like_button.html can use them.
+# Who liked what is still kept in the session for now.
+# Marks each post with "liked": did THIS student like it?
+# One query fetches all of their likes, so the page doesn't ask once per post.
+def with_like_state(user, posts):
+    posts = list(posts)                                  # run the query now, so the attributes we set stay
+    liked_ids = set(Like.objects.filter(user=user).values_list("post_id", flat=True))
+    for post in posts:
+        post.liked = post.id in liked_ids                # True or False for the heart
+    return posts
+
 
 @never_cache
 @login_required(login_url="landing")
@@ -57,8 +74,15 @@ def home(request):
         {'name': 'Aisyah', 'seen': True},
         {'name': 'Jun', 'seen': True},
     ]
-    posts = [with_like_state(request, p) for p in POSTS]
+    # select_related loads each post's author and profile in the same query,
+    # so the page doesn't ask the database again for every post.
+    # The model's Meta already sorts the newest post first.
+    # annotate(like_count=Count("likes")) adds a like_count number to every post,
+    # counted by the database in the same query. liked comes from with_like_state.
+    posts = with_like_state(request.user, Post.objects.select_related('author__profile').annotate(like_count=Count('likes')))
+    posts = with_saved_state(request.user, posts)     # adds post.saved for the bookmark button
     return render(request, 'home.html', {'stories': stories, 'posts': posts, 'communities': COMMUNITIES})
+
 
 
 @never_cache
@@ -67,10 +91,12 @@ def reels(request):
     return render(request, 'reels.html')
 
 
+
 @never_cache
 @login_required(login_url="landing")
 def messages(request):
     return render(request, 'messages.html')
+
 
 
 @never_cache
@@ -147,16 +173,29 @@ def search(request):
     })
 
 
+
 @never_cache
 @login_required(login_url="landing")
 def notifications(request):
     return render(request, 'notifications.html')
 
 
+
 @never_cache
 @login_required(login_url="landing")
 def create(request):
-    return render(request, 'create.html')
+    if request.method == "POST":
+        # request.POST holds the caption, request.FILES holds the uploaded photo
+        form = PostForm(request.POST, request.FILES)
+        if form.is_valid():
+            post = form.save(commit=False)   # build the Post, but don't save yet
+            post.author = request.user       # the logged-in student, never taken from the form
+            post.save()                      # now write it to the database
+            return redirect("home")          # redirect after posting, so Refresh can't post twice
+    else:
+        form = PostForm()                    # first visit: an empty form
+    return render(request, "create.html", {"form": form})
+
 
 
 @never_cache                                  # the browser must not reuse an old copy of this page
@@ -176,26 +215,60 @@ def settings(request):
     return render(request, "settings.html", {"section": section})
 
 
+
 @never_cache
 @login_required(login_url="landing")
 def like_post(request, post_id):
-    post = next((p for p in POSTS if p['id'] == post_id), None)
-    if post is None:
-        raise Http404
+    post = get_object_or_404(Post, id=post_id)   # a real post, or a 404 page
 
     if request.method == 'POST':
-        liked_posts = request.session.get('liked_posts', [])
-        if post_id in liked_posts:
-            liked_posts.remove(post_id)        # pressing again = unlike
-        else:
-            liked_posts.append(post_id)
-        request.session['liked_posts'] = liked_posts   # assign it back so Django saves the change
+        # get_or_create: finds this student's like, or makes it.
+        # created is True when it didn't exist yet.
+        like, created = Like.objects.get_or_create(user=request.user, post=post)
+        if not created:
+            like.delete()                        # it already existed, so pressing again = unlike
 
         # HTMX asks for the button only; a normal form submit goes back to the page
         if request.headers.get('HX-Request'):
-            return render(request, 'like_button.html', {'post': with_like_state(request, post)})
+            # fetch the post again with its fresh like count
+            post = Post.objects.annotate(like_count=Count('likes')).get(id=post_id)
+            post = with_like_state(request.user, [post])[0]
+            return render(request, 'like_button.html', {'post': post})
 
     return redirect('home')
+
+
+
+@never_cache
+@login_required(login_url="landing")
+def save_post(request, post_id):
+    post = get_object_or_404(Post, id=post_id)    # a real post, or a 404 page
+
+    if request.method == 'POST':
+        # get_or_create: finds this student's save, or makes it
+        saved, created = SavedPost.objects.get_or_create(user=request.user, post=post)
+        if not created:
+            saved.delete()                        # it already existed, so pressing again = unsave
+
+        # HTMX asks for the button only; a normal form submit goes back to the page
+        if request.headers.get('HX-Request'):
+            post = with_saved_state(request.user, [post])[0]
+            return render(request, 'save_button.html', {'post': post})
+
+    return redirect('home')
+
+
+
+# Marks each post with "saved": did THIS student bookmark it?
+# One query fetches all their saves, so the page doesn't ask once per post.
+def with_saved_state(user, posts):
+    posts = list(posts)
+    saved_ids = set(SavedPost.objects.filter(user=user).values_list("post_id", flat=True))
+    for post in posts:
+        post.saved = post.id in saved_ids
+    return posts
+
+
 
 # For the theme changing
 @require_POST
@@ -210,25 +283,30 @@ def set_theme(request):
         return redirect("home")
     return redirect(next_url)
 
+
+
 @never_cache
 @login_required(login_url="landing")
 def activity(request):
     # which tab: /activity/ is Likes, /activity/?tab=comments is Comments
     tab = "comments" if request.GET.get("tab") == "comments" else "likes"
 
-    posts_by_id = {p["id"]: p for p in POSTS}
-    liked_ids = request.session.get("liked_posts", [])
-    # reversed, so the newest like comes first
-    posts = [posts_by_id[i] for i in reversed(liked_ids) if i in posts_by_id]
+    # This student's likes, newest first (the Like model's Meta ordering does the sorting).
+    # select_related fetches each post, its author and the profile in the same query.
+    likes = Like.objects.filter(user=request.user).select_related("post__author__profile")
+
+    # The page wants the posts, so take the post out of each like
+    posts = [like.post for like in likes]
 
     return render(request, "activity.html", {"tab": tab, "posts": posts})
+
+
 
 @never_cache
 @login_required(login_url="landing")
 def saved(request):
-    posts_by_id = {p["id"]: p for p in POSTS}
-    saved_ids = request.session.get("saved_posts", [])
-    # reversed, so the newest save comes first
-    posts = [posts_by_id[i] for i in reversed(saved_ids) if i in posts_by_id]
+    # This student's saves, newest first, with each post, author and profile fetched in one query
+    saves = SavedPost.objects.filter(user=request.user).select_related("post__author__profile")
+    posts = [save.post for save in saves]         # the page wants the posts
 
     return render(request, "saved.html", {"posts": posts})
