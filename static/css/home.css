@@ -469,3 +469,14 @@
     color: var(--text-soft);
     padding: 32px 0;
 }
+
+/* The bookmark sits at the right end of the row of buttons */
+.post__save {
+    margin: 0 0 0 auto;
+}
+
+/* A saved bookmark is filled in, like a liked heart */
+.post__action--saved svg {
+    fill: var(--accent-pink);
+    stroke: var(--accent-pink);
+}

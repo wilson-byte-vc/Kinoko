@@ -15,8 +15,7 @@ from .post_forms import PostForm      # the form from Part A
 from django.shortcuts import render, redirect, get_object_or_404
 
 from kinoko.models import FriendRequest, BlockedUser
-from .models import Post, Like             # replaces "from .models import Post"       # the model from step 1 (the dot means "this same app")
-
+from .models import Post, Like, SavedPost             # replaces "from .models import Post"       
 
 @never_cache
 def index(request):
@@ -81,6 +80,7 @@ def home(request):
     # annotate(like_count=Count("likes")) adds a like_count number to every post,
     # counted by the database in the same query. liked comes from with_like_state.
     posts = with_like_state(request.user, Post.objects.select_related('author__profile').annotate(like_count=Count('likes')))
+    posts = with_saved_state(request.user, posts)     # adds post.saved for the bookmark button
     return render(request, 'home.html', {'stories': stories, 'posts': posts, 'communities': COMMUNITIES})
 
 
@@ -215,6 +215,7 @@ def settings(request):
     return render(request, "settings.html", {"section": section})
 
 
+
 @never_cache
 @login_required(login_url="landing")
 def like_post(request, post_id):
@@ -235,6 +236,37 @@ def like_post(request, post_id):
             return render(request, 'like_button.html', {'post': post})
 
     return redirect('home')
+
+
+
+@never_cache
+@login_required(login_url="landing")
+def save_post(request, post_id):
+    post = get_object_or_404(Post, id=post_id)    # a real post, or a 404 page
+
+    if request.method == 'POST':
+        # get_or_create: finds this student's save, or makes it
+        saved, created = SavedPost.objects.get_or_create(user=request.user, post=post)
+        if not created:
+            saved.delete()                        # it already existed, so pressing again = unsave
+
+        # HTMX asks for the button only; a normal form submit goes back to the page
+        if request.headers.get('HX-Request'):
+            post = with_saved_state(request.user, [post])[0]
+            return render(request, 'save_button.html', {'post': post})
+
+    return redirect('home')
+
+
+
+# Marks each post with "saved": did THIS student bookmark it?
+# One query fetches all their saves, so the page doesn't ask once per post.
+def with_saved_state(user, posts):
+    posts = list(posts)
+    saved_ids = set(SavedPost.objects.filter(user=user).values_list("post_id", flat=True))
+    for post in posts:
+        post.saved = post.id in saved_ids
+    return posts
 
 
 
@@ -270,13 +302,11 @@ def activity(request):
 
 
 
-
 @never_cache
 @login_required(login_url="landing")
 def saved(request):
-    posts_by_id = {p["id"]: p for p in POSTS}
-    saved_ids = request.session.get("saved_posts", [])
-    # reversed, so the newest save comes first
-    posts = [posts_by_id[i] for i in reversed(saved_ids) if i in posts_by_id]
+    # This student's saves, newest first, with each post, author and profile fetched in one query
+    saves = SavedPost.objects.filter(user=request.user).select_related("post__author__profile")
+    posts = [save.post for save in saves]         # the page wants the posts
 
     return render(request, "saved.html", {"posts": posts})
